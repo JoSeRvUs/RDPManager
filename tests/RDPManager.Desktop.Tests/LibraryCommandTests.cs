@@ -16,13 +16,13 @@ public sealed class LibraryCommandTests
         source.Dialogs.SaveFilePath = file;
         source.ViewModel.ExportLibraryCommand.Execute(null);
         Dispatcher.UIThread.RunJobs();
-        SpinUntil(() => File.Exists(file));
+        SpinUntil(() => !source.ViewModel.ExportLibraryCommand.IsRunning);
 
         using var target = new TestContext();
         target.Dialogs.OpenFilePaths = [file];
         target.ViewModel.ImportLibraryCommand.Execute(null);
         Dispatcher.UIThread.RunJobs();
-        SpinUntil(() => target.Library.Current.Connections.Count == 2);
+        SpinUntil(() => !target.ViewModel.ImportLibraryCommand.IsRunning);
 
         Assert.Equal(2, target.Library.Current.Connections.Count);
         Assert.Single(target.Library.Current.Folders);
