@@ -1,0 +1,72 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RDPManager.Desktop.ViewModels"
+             x:Class="RDPManager.Desktop.Views.SettingsOverridesView"
+             x:DataType="vm:SettingsOverridesViewModel">
+  <!-- One section of the inheritable settings (Section = Devices | Display | Gateway | Security | CyberArk). Each row:
+       label (136) · value (200) · where the value comes from. -->
+  <UserControl.Resources>
+    <DataTemplate x:Key="ToggleRow" x:DataType="vm:BoolSettingViewModel">
+      <Grid Classes="field" ColumnDefinitions="136,12,184,12,*" ToolTip.Tip="{Binding Description}">
+        <TextBlock Classes="label" Text="{Binding Label}" />
+        <ComboBox Grid.Column="2" ItemsSource="{Binding Options}" SelectedIndex="{Binding SelectedIndex}" HorizontalAlignment="Stretch" />
+        <TextBlock Grid.Column="4" Classes="caption" Text="{Binding Source}" ToolTip.Tip="{Binding Source}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+      </Grid>
+    </DataTemplate>
+  </UserControl.Resources>
+  <Panel>
+    <StackPanel x:Name="DevicesPanel">
+      <TextBlock Classes="section" Text="Devices" />
+      <ItemsControl ItemsSource="{Binding DeviceToggles}" ItemTemplate="{StaticResource ToggleRow}" />
+    </StackPanel>
+
+    <StackPanel x:Name="DisplayPanel">
+      <TextBlock Classes="section" Text="Display and keyboard" />
+      <Grid Classes="field" ColumnDefinitions="136,12,184,12,*">
+        <TextBlock Classes="label" Text="Quality" />
+        <ComboBox Grid.Column="2" ItemsSource="{Binding PerformanceOptions}" SelectedIndex="{Binding PerformanceIndex}" HorizontalAlignment="Stretch" />
+        <TextBlock Grid.Column="4" Classes="caption" Text="{Binding PerformanceSource}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+      </Grid>
+      <ItemsControl ItemsSource="{Binding DisplayToggles}" ItemTemplate="{StaticResource ToggleRow}" />
+    </StackPanel>
+
+    <StackPanel x:Name="GatewayPanel">
+      <TextBlock Classes="section" Text="Gateway" />
+      <Grid Classes="field" ColumnDefinitions="136,12,*,8,72">
+        <TextBlock Classes="label" Text="Host and port" />
+        <TextBox Grid.Column="2" Text="{Binding GatewayHost}" PlaceholderText="rdgw.contoso.com" />
+        <TextBox Grid.Column="4" Text="{Binding GatewayPort}" PlaceholderText="443" />
+      </Grid>
+      <Grid Classes="field" ColumnDefinitions="136,12,*" IsVisible="{Binding GatewayHint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+        <TextBlock Grid.Column="2" Classes="caption" Text="{Binding GatewayHint}" VerticalAlignment="Center" TextWrapping="Wrap" />
+      </Grid>
+    </StackPanel>
+
+    <StackPanel x:Name="CyberArkPanel">
+      <TextBlock Classes="section" Text="CyberArk" />
+      <Grid Classes="field" ColumnDefinitions="136,12,*">
+        <TextBlock Classes="label" Text="Account" />
+        <ComboBox Grid.Column="2" ItemsSource="{Binding CyberArkChoices}" SelectedItem="{Binding CyberArkChoice}" HorizontalAlignment="Stretch" IsTextSearchEnabled="True" />
+      </Grid>
+      <Grid Classes="field" ColumnDefinitions="136,12,*" IsVisible="{Binding HasCyberArkNetwork}">
+        <TextBlock Classes="label" Text="Network" />
+        <TextBox Grid.Column="2" Text="{Binding CyberArkNetwork}" PlaceholderText="optional" />
+      </Grid>
+      <Grid ColumnDefinitions="136,12,*">
+        <StackPanel Grid.Column="2" Spacing="4">
+          <TextBlock Classes="caption" Text="{Binding CyberArkSource}" IsVisible="{Binding CyberArkSource, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <TextBlock Classes="caption" Text="{Binding CyberArkHint}" TextWrapping="Wrap" IsVisible="{Binding CyberArkHint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        </StackPanel>
+      </Grid>
+    </StackPanel>
+
+    <StackPanel x:Name="SecurityPanel">
+      <TextBlock Classes="section" Text="Security" />
+      <Grid Classes="field" ColumnDefinitions="136,12,184,12,*">
+        <TextBlock Classes="label" Text="Server identity" />
+        <ComboBox Grid.Column="2" ItemsSource="{Binding ServerAuthenticationOptions}" SelectedIndex="{Binding ServerAuthenticationIndex}" HorizontalAlignment="Stretch" />
+        <TextBlock Grid.Column="4" Classes="caption" Text="{Binding ServerAuthenticationSource}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+      </Grid>
+    </StackPanel>
+  </Panel>
+</UserControl>

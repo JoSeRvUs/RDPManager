@@ -1,0 +1,28 @@
+<c:ChromeWindow xmlns="https://github.com/avaloniaui"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:vm="using:RDPManager.Desktop.ViewModels"
+                xmlns:c="using:RDPManager.Desktop.Controls"
+                xmlns:v="using:RDPManager.Desktop.Views"
+                x:Class="RDPManager.Desktop.Views.SessionWindow"
+                x:DataType="vm:SessionViewModel"
+                Title="{Binding Title}"
+                Icon="/Assets/app.ico"
+                MinWidth="560" MinHeight="320">
+  <!-- Only the session and what acts on it. -->
+  <Grid x:Name="Root" RowDefinitions="36,*" Margin="6,0,6,6">
+    <DockPanel Margin="0,0,-6,0" LastChildFill="True">
+      <c:CaptionButtons DockPanel.Dock="Right" CloseTip="Close (ends the session)" />
+      <StackPanel DockPanel.Dock="Right" Classes="tools" Margin="4,0">
+        <Button x:Name="AttachButton" Classes="icon" Click="OnAttachClick" ToolTip.Tip="Back to main window">
+          <TextBlock Classes="icon" Text="&#xF159;" />
+        </Button>
+        <Button x:Name="FullScreenButton" Classes="icon" Command="{Binding Owner.ToggleFullScreenCommand}" CommandParameter="{Binding}" IsEnabled="{Binding IsConnected}"
+                ToolTip.Tip="Full screen (Ctrl+Alt+Break)">
+          <TextBlock Classes="icon" Text="&#xE684;" />
+        </Button>
+      </StackPanel>
+      <v:SessionHeader x:Name="Header" MovesWindow="True" />
+    </DockPanel>
+    <v:SessionView x:Name="SessionContent" Grid.Row="1" />
+  </Grid>
+</c:ChromeWindow>

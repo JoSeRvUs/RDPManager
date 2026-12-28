@@ -1,0 +1,20 @@
+# Build output
+bin/
+obj/
+artifacts/
+TestResults/
+*.binlog
+
+# IDE
+.vs/
+.idea/
+*.user
+*.suo
+
+# Never commit secrets or connection tickets
+*.rdp
+# ...but the pattern also matches the project folder (Windows ignores case)
+!src/RDPManager.Rdp/
+*.pfx
+.env
+*.local.json

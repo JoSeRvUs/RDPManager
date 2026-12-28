@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- Devolutions MsRdpEx: generated COM projection + Avalonia RdpClientView. -->
+    <MsRdpExAvalonia>true</MsRdpExAvalonia>
+    <!-- Only for RdpSessionHost.SendCtrlAltDel: the engine's SendKeys takes its key arrays as pointers. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Devolutions.MsRdpEx" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\RDPManager.Core\RDPManager.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="RDPManager.Rdp.Tests" />
+  </ItemGroup>
+</Project>

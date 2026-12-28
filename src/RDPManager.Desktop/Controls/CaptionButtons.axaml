@@ -1,0 +1,11 @@
+<StackPanel xmlns="https://github.com/avaloniaui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            x:Class="RDPManager.Desktop.Controls.CaptionButtons"
+            Orientation="Horizontal">
+  <Button Classes="caption" Content="&#xE921;" Click="OnMinimize"
+          WindowDecorationProperties.ElementRole="MinimizeButton" ToolTip.Tip="Minimize" />
+  <Button x:Name="Maximize" Classes="caption" Content="&#xE922;" Click="OnMaximize"
+          WindowDecorationProperties.ElementRole="MaximizeButton" ToolTip.Tip="Maximize" />
+  <Button x:Name="CloseButton" Classes="caption close" Content="&#xE8BB;" Click="OnClose"
+          WindowDecorationProperties.ElementRole="CloseButton" ToolTip.Tip="Close" />
+</StackPanel>

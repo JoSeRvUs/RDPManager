@@ -1,0 +1,22 @@
+<c:SessionPart xmlns="https://github.com/avaloniaui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:vm="using:RDPManager.Desktop.ViewModels"
+               xmlns:c="using:RDPManager.Desktop.Controls"
+               xmlns:v="using:RDPManager.Desktop.Views"
+               x:Class="RDPManager.Desktop.Views.SessionHeader"
+               x:DataType="vm:SessionViewModel">
+  <!-- For a session without a tab: in its own window and in the full-screen bar. -->
+  <Grid ColumnDefinitions="*,Auto">
+    <Border x:Name="DragArea" Background="Transparent" IsVisible="False" WindowDecorationProperties.ElementRole="TitleBar" />
+    <Grid x:Name="Info" ColumnDefinitions="Auto,8,Auto,12,*" Background="Transparent" Margin="0,0,12,0" HorizontalAlignment="Left" ClipToBounds="True"
+          Classes="hasCard" ToolTip.HorizontalOffset="0" ToolTip.VerticalOffset="4" PointerPressed="OnInfoPressed">
+      <ToolTip.Tip>
+        <v:SessionCard />
+      </ToolTip.Tip>
+      <Border Classes="led" Margin="8,0,0,0" Classes.connecting="{Binding IsConnecting}" Classes.connected="{Binding IsConnected}" Classes.failed="{Binding IsFailed}" />
+      <TextBlock Grid.Column="2" Text="{Binding Title}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="240" />
+      <TextBlock Grid.Column="4" Classes="caption" Text="{Binding DetailText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+    </Grid>
+    <v:SessionActions Grid.Column="1" VerticalAlignment="Center" />
+  </Grid>
+</c:SessionPart>

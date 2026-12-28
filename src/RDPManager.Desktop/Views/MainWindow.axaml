@@ -1,0 +1,426 @@
+<c:ChromeWindow xmlns="https://github.com/avaloniaui"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:vm="using:RDPManager.Desktop.ViewModels"
+                xmlns:c="using:RDPManager.Desktop.Controls"
+                xmlns:v="using:RDPManager.Desktop.Views"
+                x:Class="RDPManager.Desktop.Views.MainWindow"
+                x:DataType="vm:MainViewModel"
+                Title="RDPManager"
+                Icon="/Assets/app.ico"
+                Width="1400" Height="860" MinWidth="900" MinHeight="520"
+                WindowStartupLocation="CenterScreen">
+
+  <Window.KeyBindings>
+    <KeyBinding Gesture="Ctrl+N" Command="{Binding NewConnectionCommand}" />
+    <KeyBinding Gesture="Ctrl+Shift+N" Command="{Binding NewFolderCommand}" />
+    <KeyBinding Gesture="Ctrl+W" Command="{Binding CloseSessionCommand}" />
+    <KeyBinding Gesture="F11" Command="{Binding ToggleFullScreenCommand}" />
+    <KeyBinding Gesture="F5" Command="{Binding ReconnectCommand}" />
+    <KeyBinding Gesture="Ctrl+Tab" Command="{Binding NextTabCommand}" />
+    <KeyBinding Gesture="Ctrl+Shift+Tab" Command="{Binding PreviousTabCommand}" />
+    <KeyBinding Gesture="Ctrl+B" Command="{Binding ToggleLibraryCommand}" />
+    <KeyBinding Gesture="Ctrl+G" Command="{Binding ToggleSideBySideCommand}" />
+    <KeyBinding Gesture="Ctrl+K" Command="{Binding SearchCommand}" />
+    <KeyBinding Gesture="Ctrl+OemComma" Command="{Binding OpenSettingsCommand}" />
+  </Window.KeyBindings>
+
+  <Window.Resources>
+    <!-- One of several choices in a panel: the chosen one has the surface of a selected row and a tick. -->
+    <ControlTheme x:Key="ChoiceRow" TargetType="RadioButton">
+      <Setter Property="Height" Value="28" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border x:Name="Surface" Background="Transparent" CornerRadius="6" Padding="8,0">
+            <Grid ColumnDefinitions="*,8,12">
+              <ContentPresenter Content="{TemplateBinding Content}" VerticalAlignment="Center" />
+              <Path x:Name="Tick" Grid.Column="2" Data="M1,5 L4.5,8.5 L11,1.5" Stroke="{DynamicResource TextBrush}" StrokeThickness="1.5" StrokeLineCap="Round" StrokeJoin="Round"
+                    VerticalAlignment="Center" IsVisible="False" />
+            </Grid>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^:pointerover /template/ Border#Surface">
+        <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+      </Style>
+      <Style Selector="^:checked /template/ Border#Surface">
+        <Setter Property="Background" Value="{DynamicResource SelectedBrush}" />
+      </Style>
+      <Style Selector="^:checked /template/ Path#Tick">
+        <Setter Property="IsVisible" Value="True" />
+      </Style>
+    </ControlTheme>
+  </Window.Resources>
+  <Window.Styles>
+    <Style Selector="ListBoxItem Button.tabClose">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="ListBoxItem:pointerover Button.tabClose, ListBoxItem:selected Button.tabClose">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="TextBlock.chevron.expanded">
+      <Setter Property="RenderTransform" Value="rotate(90deg)" />
+    </Style>
+    <Style Selector="TextBlock.name">
+      <Setter Property="MaxWidth" Value="{x:Static c:TreeRowsPanel.MaxNameWidth}" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBox.rename">
+      <Setter Property="MinWidth" Value="160" />
+      <Setter Property="Height" Value="24" />
+      <Setter Property="MinHeight" Value="24" />
+      <Setter Property="Padding" Value="4,0" />
+    </Style>
+    <!-- On the window's frame, not on a card -->
+    <Style Selector="TextBox.search">
+      <Setter Property="Background" Value="{DynamicResource CardBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource CardBrush}" />
+    </Style>
+  </Window.Styles>
+
+  <Grid x:Name="Root" RowDefinitions="36,*" ColumnDefinitions="280,6,*" Margin="6,0,6,6">
+
+    <!-- Top bar (36): panel column + session column -->
+    <Grid x:Name="TopLeft" Grid.Column="0" ColumnDefinitions="*,4,Auto">
+      <TextBox x:Name="SearchBox" Grid.ColumnSpan="3" Classes="search" AutomationProperties.Name="Search or connect" ToolTip.Tip="Search or connect (Ctrl+K)"
+               Text="{Binding SearchText}" PlaceholderText="Search or connect">
+        <TextBox.InnerLeftContent>
+          <TextBlock Classes="icon" Text="&#xF68F;" Foreground="{DynamicResource Text3Brush}" Margin="8,0,0,0" />
+        </TextBox.InnerLeftContent>
+        <TextBox.InnerRightContent>
+          <!-- The margin is the place of the panel button, which lies on the field. -->
+          <Panel Margin="0,0,32,0">
+            <TextBlock Classes="caption" Text="Ctrl+K" VerticalAlignment="Center" Margin="0,0,8,0" IsVisible="{Binding !IsSearching}" />
+            <Button Classes="icon small" Command="{Binding ClearSearchCommand}" ToolTip.Tip="Clear (Esc)" IsVisible="{Binding IsSearching}">
+              <TextBlock Classes="icon small" Text="&#xF369;" />
+            </Button>
+          </Panel>
+        </TextBox.InnerRightContent>
+      </TextBox>
+      <Button x:Name="SearchButton" Classes="icon" Command="{Binding SearchCommand}" ToolTip.Tip="Search or connect (Ctrl+K)" IsVisible="False">
+        <TextBlock Classes="icon" Text="&#xF68F;" />
+      </Button>
+      <!-- At the end of the search field, or beside the search button while the panel is closed -->
+      <Button x:Name="PanelButton" Grid.Column="2" Classes="icon" Command="{Binding ToggleLibraryCommand}" ToolTip.Tip="Side panel (Ctrl+B)">
+        <TextBlock Classes="icon" Text="&#xE8B0;" />
+      </Button>
+    </Grid>
+
+    <DockPanel x:Name="TopRight" Grid.Column="2" Margin="0,0,-6,0" LastChildFill="True">
+      <c:CaptionButtons DockPanel.Dock="Right" />
+      <StackPanel DockPanel.Dock="Right" Classes="tools" Margin="0,0,4,0">
+        <!-- Its light: green signed in, amber busy, a ring signed out. -->
+        <Button x:Name="CyberArkButton" Classes="icon" IsVisible="{Binding IsCyberArkEnabled}" ToolTip.Tip="{Binding CyberArkToolTip}">
+          <Panel>
+            <c:CyberArkMark />
+            <Border Classes="led badge" Classes.connected="{Binding IsCyberArkReady}" Classes.connecting="{Binding IsCyberArkBusy}" />
+          </Panel>
+          <Button.Flyout>
+            <c:PanelFlyout>
+              <StackPanel x:Name="CyberArkPanel" Classes="panel">
+                <c:PanelHeader Title="CyberArk" Detail="{Binding CyberArkStatusText}" IsReady="{Binding IsCyberArkReady}" IsBusy="{Binding IsCyberArkBusy}" />
+                <StackPanel IsVisible="{Binding CanUseCyberArkForServers}">
+                  <Grid Classes="field" ColumnDefinitions="*,Auto">
+                    <TextBlock Text="Use for servers" VerticalAlignment="Center" />
+                    <ToggleSwitch x:Name="CyberArkSwitch" Grid.Column="1" Margin="0,0,-12,0" OnContent="" OffContent="" AutomationProperties.Name="Use CyberArk for servers"
+                                  IsChecked="{Binding ServersUseCyberArk, Mode=OneWay}" Command="{Binding ToggleServersCyberArkCommand}" />
+                  </Grid>
+                  <ScrollViewer MaxHeight="224" Margin="-8,0" IsVisible="{Binding ServersUseCyberArk}">
+                    <ItemsControl x:Name="CyberArkAccounts" ItemsSource="{Binding ServersAccounts}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:CyberArkOption">
+                          <RadioButton Theme="{StaticResource ChoiceRow}" GroupName="cyberark" IsChecked="{Binding IsSelected, Mode=OneWay}"
+                                       Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).UseAccountForServersCommand}" CommandParameter="{Binding}">
+                            <TextBlock Text="{Binding Text}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Text}" />
+                          </RadioButton>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </ScrollViewer>
+                </StackPanel>
+                <StackPanel Classes="panelButtons">
+                  <Button x:Name="CyberArkSignIn" Content="Sign in" Classes="accent" Command="{Binding SignInToCyberArkCommand}" Click="OnCyberArkFlyoutDone" IsVisible="{Binding !IsCyberArkSignedIn}" />
+                  <Button x:Name="CyberArkRefresh" Content="Refresh" Command="{Binding RefreshCyberArkCommand}" IsVisible="{Binding IsCyberArkSignedIn}" />
+                  <Button x:Name="CyberArkSignOut" Content="Sign out" Command="{Binding SignOutOfCyberArkCommand}" Click="OnCyberArkFlyoutDone" IsVisible="{Binding IsCyberArkSignedIn}" />
+                </StackPanel>
+              </StackPanel>
+            </c:PanelFlyout>
+          </Button.Flyout>
+        </Button>
+        <!-- Only while there is a newer version. The light: amber downloading, green ready. -->
+        <Button x:Name="UpdateButton" Classes="icon" IsVisible="{Binding HasUpdate}" ToolTip.Tip="{Binding UpdateTitle, StringFormat='Update: {0}'}">
+          <Panel>
+            <TextBlock Classes="icon" Text="&#xF150;" />
+            <Border Classes="led badge" Classes.connected="{Binding IsUpdateReady}" Classes.connecting="{Binding IsDownloadingUpdate}" IsVisible="{Binding IsUpdateStarted}" />
+          </Panel>
+          <Button.Flyout>
+            <c:PanelFlyout>
+              <v:UpdateView x:Name="UpdatePanel" />
+            </c:PanelFlyout>
+          </Button.Flyout>
+        </Button>
+        <Button Classes="icon" Command="{Binding OpenSettingsCommand}" ToolTip.Tip="Settings (Ctrl+,)">
+          <TextBlock Classes="icon" Text="&#xF6A9;" />
+        </Button>
+      </StackPanel>
+      <!-- The selected session: what acts on it | how it is shown | (after the next line) the app. -->
+      <StackPanel DockPanel.Dock="Right" Classes="tools" IsVisible="{Binding HasSessions}">
+        <v:SessionActions x:Name="SelectedActions" DataContext="{Binding SelectedSession}" />
+        <Button Classes="icon" Classes.on="{Binding IsSideBySide}" Command="{Binding ToggleSideBySideCommand}" ToolTip.Tip="Side by side (Ctrl+G)">
+          <TextBlock Classes="icon" Text="&#xF462;" />
+        </Button>
+        <Button x:Name="DetachButton" Classes="icon" Command="{Binding DetachSessionCommand}" ToolTip.Tip="Move to new window">
+          <TextBlock Classes="icon" Text="&#xF8BD;" />
+        </Button>
+        <Button x:Name="FullScreenButton" Classes="icon" Command="{Binding ToggleFullScreenCommand}" IsEnabled="{Binding SelectedSession.IsConnected, FallbackValue=False}"
+                ToolTip.Tip="Full screen (F11)">
+          <TextBlock Classes="icon" Text="&#xE684;" />
+        </Button>
+        <Border Classes="separator" />
+      </StackPanel>
+
+      <!-- Always room to drag the window by, however many tabs there are. -->
+      <Border DockPanel.Dock="Right" Width="48" Background="Transparent" WindowDecorationProperties.ElementRole="TitleBar" />
+      <Panel DockPanel.Dock="Left">
+        <ListBox x:Name="SessionTabs" ItemsSource="{Binding Tabs}" SelectedItem="{Binding SelectedSession, Mode=OneWay}"
+                 ItemContainerTheme="{StaticResource TabItemTheme}" VerticalAlignment="Center"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled">
+          <ListBox.ItemsPanel>
+            <ItemsPanelTemplate>
+              <c:TabStripPanel />
+            </ItemsPanelTemplate>
+          </ListBox.ItemsPanel>
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:SessionViewModel">
+              <Grid ColumnDefinitions="16,6,*,Auto" Background="Transparent" Classes="hasCard">
+                <ToolTip.Tip>
+                  <v:SessionCard />
+                </ToolTip.Tip>
+                <Grid.ContextMenu>
+                  <ContextMenu>
+                    <MenuItem Header="Reconnect" InputGesture="F5" Command="{Binding Owner.ReconnectCommand}" CommandParameter="{Binding}" />
+                    <MenuItem Header="Disconnect" Command="{Binding Owner.DisconnectSessionCommand}" CommandParameter="{Binding}" IsEnabled="{Binding CanDisconnect}" />
+                    <MenuItem Header="Full screen" InputGesture="F11" Command="{Binding Owner.ToggleFullScreenCommand}" CommandParameter="{Binding}" IsEnabled="{Binding IsConnected}" />
+                    <MenuItem Header="Side by side" InputGesture="Ctrl+G" Command="{Binding Owner.ToggleSideBySideCommand}" />
+                    <MenuItem Header="Move to new window" Command="{Binding Owner.DetachSessionCommand}" CommandParameter="{Binding}" />
+                    <MenuItem Header="Send Ctrl+Alt+Del" Command="{Binding Owner.SendCtrlAltDelCommand}" CommandParameter="{Binding}" IsEnabled="{Binding IsConnected}" />
+                    <MenuItem Header="Properties..." Command="{Binding Owner.EditSessionConnectionCommand}" CommandParameter="{Binding}" />
+                    <Separator />
+                    <MenuItem Header="Close" InputGesture="Ctrl+W" Command="{Binding Owner.CloseSessionCommand}" CommandParameter="{Binding}" />
+                    <MenuItem Header="Close other tabs" Command="{Binding Owner.CloseOtherSessionsCommand}" CommandParameter="{Binding}" />
+                  </ContextMenu>
+                </Grid.ContextMenu>
+                <Border Classes="led" Classes.connecting="{Binding IsConnecting}" Classes.connected="{Binding IsConnected}" Classes.failed="{Binding IsFailed}" />
+                <TextBlock Grid.Column="2" Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                <Button Grid.Column="3" Classes="icon small tabClose" Command="{Binding Owner.CloseSessionCommand}" CommandParameter="{Binding}" ToolTip.Tip="Close tab (Ctrl+W)">
+                  <TextBlock Classes="icon small" Text="&#xF369;" />
+                </Button>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <c:TabScrollBar x:Name="TabScroll" Height="6" VerticalAlignment="Bottom" />
+      </Panel>
+      <!-- Empty space: drag to move, double-click to maximize, right-click for the system menu. -->
+      <Border Background="Transparent" WindowDecorationProperties.ElementRole="TitleBar" />
+    </DockPanel>
+
+    <!-- Side panel (card) -->
+    <Border x:Name="PanelCard" Grid.Row="1" Grid.Column="0" Classes="card">
+      <Grid RowDefinitions="36,Auto,*">
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" Margin="12,0,4,0">
+          <TextBlock Classes="header" Text="{Binding PanelTitle}" />
+          <TextBlock Grid.Column="1" Classes="meta" Text="{Binding PanelCountText}" HorizontalAlignment="Left" Margin="8,0" />
+          <Button x:Name="NewServerButton" Grid.Column="2" Classes="icon" Margin="0,0,4,0" Command="{Binding NewConnectionCommand}" ToolTip.Tip="New connection (Ctrl+N)">
+            <Path Classes="icon" Data="{StaticResource DesktopAddIcon}" />
+          </Button>
+          <Button x:Name="NewFolderButton" Grid.Column="3" Classes="icon" Margin="0,0,4,0" Command="{Binding NewFolderCommand}" ToolTip.Tip="New folder (Ctrl+Shift+N)">
+            <TextBlock Classes="icon" Text="&#xF41C;" />
+          </Button>
+          <Button Grid.Column="4" Classes="icon" ToolTip.Tip="More">
+            <TextBlock Classes="icon" Text="&#xE824;" />
+            <Button.Flyout>
+              <MenuFlyout Placement="BottomEdgeAlignedRight" VerticalOffset="4">
+                <MenuItem Header="Expand all" Command="{Binding ExpandAllCommand}" />
+                <MenuItem Header="Collapse all" Command="{Binding CollapseAllCommand}" />
+                <Separator />
+                <MenuItem Header="Import..." Command="{Binding ImportLibraryCommand}" />
+                <MenuItem Header="Export library..." Command="{Binding ExportLibraryCommand}" />
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
+        </Grid>
+
+        <StackPanel Grid.Row="1">
+          <Border Classes="banner" Margin="8,8,8,0" IsVisible="{Binding HasStorageProblem}">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="small" Text="{Binding StorageProblem}" TextWrapping="Wrap" Foreground="{DynamicResource BannerTextBrush}" />
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Content="Restore backup" Command="{Binding RestoreBackupCommand}" />
+                <Button Content="New library" Command="{Binding StartFreshCommand}" />
+              </StackPanel>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <!-- The tree: a flat, virtualised list of the visible rows. Every level has the same indent; deep ones scroll sideways. -->
+        <ListBox x:Name="Tree" Grid.Row="2" Classes="rows" IsVisible="{Binding !IsSearching}" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedNode}"
+                 DragDrop.AllowDrop="True" ScrollViewer.HorizontalScrollBarVisibility="Auto">
+          <ListBox.ItemsPanel>
+            <ItemsPanelTemplate>
+              <c:TreeRowsPanel />
+            </ItemsPanelTemplate>
+          </ListBox.ItemsPanel>
+          <ListBox.DataTemplates>
+            <DataTemplate DataType="vm:ConnectionNodeViewModel">
+              <Grid ColumnDefinitions="Auto,16,6,16,8,Auto,Auto,*" Background="Transparent" ToolTip.Tip="{Binding ToolTip}">
+                <Grid.ContextMenu>
+                  <ContextMenu>
+                    <MenuItem Header="Connect" InputGesture="Enter" FontWeight="SemiBold" Command="{Binding Owner.ConnectCommand}" CommandParameter="{Binding}" />
+                    <MenuItem Header="Connect as" ItemsSource="{Binding Ways}" IsVisible="{Binding HasWays}">
+                      <MenuItem.Styles>
+                        <Style Selector="MenuItem MenuItem" x:DataType="vm:CyberArkOption">
+                          <Setter Property="Header" Value="{Binding Text}" />
+                          <Setter Property="ToggleType" Value="Radio" />
+                          <Setter Property="IsChecked" Value="{Binding IsSelected, Mode=OneWay}" />
+                          <Setter Property="Command" Value="{Binding Node.Owner.ConnectAsCommand}" />
+                          <Setter Property="CommandParameter" Value="{Binding}" />
+                        </Style>
+                      </MenuItem.Styles>
+                    </MenuItem>
+                    <MenuItem Header="Properties..." Command="{Binding Owner.EditCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsLocal}" />
+                    <MenuItem Header="Rename" InputGesture="F2" Command="{Binding Owner.BeginRenameCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsLocal}" />
+                    <MenuItem Header="Duplicate" Command="{Binding Owner.DuplicateCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsLocal}" />
+                    <MenuItem Header="{Binding FavoriteMenuText}" Command="{Binding Owner.ToggleFavoriteCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsLocal}" />
+                    <Separator IsVisible="{Binding IsLocal}" />
+                    <MenuItem Header="New connection..." Command="{Binding Owner.NewConnectionCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsLocal}" />
+                    <Separator IsVisible="{Binding IsLocal}" />
+                    <MenuItem Header="Delete" InputGesture="Delete" Command="{Binding Owner.DeleteCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsLocal}" />
+                  </ContextMenu>
+                </Grid.ContextMenu>
+                <c:TreeGuides Node="{Binding}" IsExpanded="{Binding IsExpanded}" />
+                <Border Grid.Column="1" Classes="led" Classes.connecting="{Binding IsConnecting}" Classes.connected="{Binding IsConnected}" Classes.failed="{Binding IsFailed}" />
+                <Panel Grid.Column="3">
+                  <TextBlock Classes="icon" Text="{Binding Glyph}" IsVisible="{Binding !HasIconBrush}" />
+                  <TextBlock Classes="icon filled" Text="{Binding FilledGlyph}" Foreground="{Binding IconBrush}" IsVisible="{Binding HasIconBrush}" />
+                </Panel>
+                <TextBlock Grid.Column="5" Classes="name" Text="{Binding Name}" IsVisible="{Binding !IsRenaming}" />
+                <TextBox Grid.Column="5" Classes="rename" AutomationProperties.Name="New name" Text="{Binding RenameText}" IsVisible="{Binding IsRenaming}"
+                         KeyDown="OnRenameKeyDown" LostFocus="OnRenameLostFocus" PropertyChanged="OnRenameBoxPropertyChanged" />
+                <TextBlock Grid.Column="6" Classes="meta" Text="{Binding Detail}" Margin="8,0,0,0" IsVisible="{Binding Detail, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+              </Grid>
+            </DataTemplate>
+            <DataTemplate DataType="vm:CyberArkNodeViewModel">
+              <Grid ColumnDefinitions="Auto,16,6,16,8,Auto,Auto,*" Background="Transparent" ToolTip.Tip="{Binding ToolTip}">
+                <Grid.ContextMenu>
+                  <ContextMenu>
+                    <MenuItem Header="Sign in..." FontWeight="SemiBold" Command="{Binding Owner.SignInToCyberArkCommand}" IsVisible="{Binding !IsSignedIn}" />
+                    <MenuItem Header="Refresh" Command="{Binding Owner.RefreshCyberArkCommand}" IsVisible="{Binding IsSignedIn}" />
+                    <Separator IsVisible="{Binding IsSignedIn}" />
+                    <MenuItem Header="Sign out" Command="{Binding Owner.SignOutOfCyberArkCommand}" IsVisible="{Binding IsSignedIn}" />
+                  </ContextMenu>
+                </Grid.ContextMenu>
+                <c:TreeGuides Node="{Binding}" IsExpanded="{Binding IsExpanded}" />
+                <Border Grid.Column="1" x:Name="Chevron" Background="Transparent" IsVisible="{Binding HasChildren}">
+                  <TextBlock Classes="icon chevron" Classes.expanded="{Binding IsExpanded}" Text="&#xF2B0;" />
+                </Border>
+                <c:CyberArkMark Grid.Column="3" />
+                <TextBlock Grid.Column="5" Classes="name" Text="{Binding Name}" />
+                <TextBlock Grid.Column="6" Classes="meta" Text="{Binding CountText}" Margin="8,0,0,0" />
+              </Grid>
+            </DataTemplate>
+            <DataTemplate DataType="vm:LibraryNodeViewModel">
+              <Grid ColumnDefinitions="Auto,16,6,16,8,Auto,Auto,*" Background="Transparent" ToolTip.Tip="{Binding ToolTip}">
+                <Grid.ContextMenu>
+                  <ContextMenu>
+                    <MenuItem Header="Connect all" FontWeight="SemiBold" Command="{Binding Owner.ConnectFolderCommand}" CommandParameter="{Binding}" />
+                    <Separator />
+                    <MenuItem Header="New connection..." Command="{Binding Owner.NewConnectionCommand}" CommandParameter="{Binding}" />
+                    <MenuItem Header="New folder..." Command="{Binding Owner.NewFolderCommand}" CommandParameter="{Binding}" />
+                    <Separator />
+                    <MenuItem Header="Rename" InputGesture="F2" Command="{Binding Owner.BeginRenameCommand}" CommandParameter="{Binding}" />
+                    <MenuItem Header="Properties..." Command="{Binding Owner.EditCommand}" CommandParameter="{Binding}" />
+                    <Separator />
+                    <MenuItem Header="Delete folder" InputGesture="Delete" Command="{Binding Owner.DeleteCommand}" CommandParameter="{Binding}" />
+                  </ContextMenu>
+                </Grid.ContextMenu>
+                <c:TreeGuides Node="{Binding}" IsExpanded="{Binding IsExpanded}" />
+                <Border Grid.Column="1" x:Name="Chevron" Background="Transparent" IsVisible="{Binding HasChildren}">
+                  <TextBlock Classes="icon chevron" Classes.expanded="{Binding IsExpanded}" Text="&#xF2B0;" />
+                </Border>
+                <Panel Grid.Column="3">
+                  <TextBlock Classes="icon" Text="{Binding Glyph}" IsVisible="{Binding !HasIconBrush}" />
+                  <TextBlock Classes="icon filled" Text="{Binding FilledGlyph}" Foreground="{Binding IconBrush}" IsVisible="{Binding HasIconBrush}" />
+                </Panel>
+                <TextBlock Grid.Column="5" Classes="name" Text="{Binding Name}" IsVisible="{Binding !IsRenaming}" />
+                <TextBox Grid.Column="5" Classes="rename" AutomationProperties.Name="New name" Text="{Binding RenameText}" IsVisible="{Binding IsRenaming}"
+                         KeyDown="OnRenameKeyDown" LostFocus="OnRenameLostFocus" PropertyChanged="OnRenameBoxPropertyChanged" />
+                <TextBlock Grid.Column="6" Classes="meta" Text="{Binding CountText}" Margin="8,0,0,0" />
+              </Grid>
+            </DataTemplate>
+          </ListBox.DataTemplates>
+        </ListBox>
+
+        <!-- While searching: the results in the place of the tree -->
+        <ListBox x:Name="ResultList" Grid.Row="2" Classes="rows" IsVisible="{Binding IsSearching}" ItemsSource="{Binding SearchResults}"
+                 SelectedItem="{Binding SelectedSearchResult}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:SearchResultViewModel">
+              <Grid ColumnDefinitions="8,16,6,16,8,*,Auto" Background="Transparent" ToolTip.Tip="{Binding Description}">
+                <Border Grid.Column="1" Classes="led" IsVisible="{Binding IsConnection}"
+                        Classes.connecting="{Binding IsConnecting}" Classes.connected="{Binding IsConnected}" Classes.failed="{Binding IsFailed}" />
+                <Panel Grid.Column="3">
+                  <TextBlock Classes="icon" Text="{Binding Glyph}" IsVisible="{Binding !HasIconBrush}" />
+                  <TextBlock Classes="icon filled" Text="{Binding FilledGlyph}" Foreground="{Binding IconBrush}" IsVisible="{Binding HasIconBrush}" />
+                </Panel>
+                <TextBlock Grid.Column="5" Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="6" Classes="meta" Text="{Binding Meta}" Margin="8,0,0,0" MaxWidth="104" TextTrimming="CharacterEllipsis" />
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <TextBlock Grid.Row="2" Classes="caption" Margin="12" VerticalAlignment="Top" TextWrapping="Wrap" Text="No matches"
+                   IsVisible="{Binding ShowNoMatches}" />
+
+        <StackPanel Grid.Row="2" IsVisible="{Binding ShowEmptyLibrary}" Spacing="8" Margin="16" VerticalAlignment="Top">
+          <TextBlock Text="No connections yet" FontWeight="SemiBold" />
+          <Button Classes="accent" Content="New connection" HorizontalAlignment="Stretch" Command="{Binding NewConnectionCommand}" />
+          <Button Content="Sign in to CyberArk" HorizontalAlignment="Stretch" Command="{Binding SignInToCyberArkCommand}" IsVisible="{Binding OffersCyberArkSignIn}" />
+          <Button Content="Import files" HorizontalAlignment="Stretch" Command="{Binding ImportLibraryCommand}" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <GridSplitter x:Name="PanelSplitter" Grid.Row="1" Grid.Column="1" Background="Transparent" ResizeDirection="Columns" />
+
+    <!-- Session area: one session, or side by side one rounded surface per session -->
+    <Panel x:Name="SessionArea" Grid.Row="1" Grid.Column="2">
+      <Border Classes="card" IsVisible="{Binding ShowWelcome}">
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8" MaxWidth="420">
+          <TextBlock Classes="icon large" Text="&#xF359;" />
+          <TextBlock Classes="title" Text="{Binding WelcomeTitle}" HorizontalAlignment="Center" />
+        </StackPanel>
+      </Border>
+
+      <!-- Not clipped: the active session's edge reaches into the window's margin. -->
+      <ItemsControl ItemsSource="{Binding Docked}" ClipToBounds="False">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <c:SessionLayoutPanel SideBySide="{Binding IsGridShown}" Order="{Binding Tabs}" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:SessionViewModel">
+            <!-- Side by side the active session has a thin edge (never over its window). The tab names the session. -->
+            <Border Classes="session" Classes.grid="{Binding Owner.IsGridShown}" Classes.active="{Binding IsSelected}"
+                    PointerPressed="OnSessionCellPressed">
+              <v:SessionView />
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </Panel>
+
+  </Grid>
+</c:ChromeWindow>

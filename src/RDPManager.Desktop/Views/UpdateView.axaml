@@ -1,0 +1,18 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:RDPManager.Desktop.Controls"
+             xmlns:vm="using:RDPManager.Desktop.ViewModels"
+             x:Class="RDPManager.Desktop.Views.UpdateView"
+             x:DataType="vm:MainViewModel">
+  <!-- Used in the title bar and in Settings › About. -->
+  <StackPanel Classes="panel" HorizontalAlignment="Left">
+    <c:PanelHeader Title="{Binding UpdateTitle}" Detail="{Binding UpdateText}" HasLight="{Binding IsUpdateStarted}" IsBusy="{Binding IsDownloadingUpdate}" IsReady="{Binding IsUpdateReady}" />
+    <TextBlock Classes="error small" Text="{Binding UpdateError}" IsVisible="{Binding UpdateError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    <ProgressBar Value="{Binding UpdateProgress}" IsVisible="{Binding IsDownloadingUpdate}" AutomationProperties.Name="Download" />
+    <StackPanel Classes="panelButtons">
+      <Button x:Name="Action" Classes="accent" Content="{Binding UpdateActionText}" Command="{Binding RunUpdateCommand}" IsVisible="{Binding !IsDownloadingUpdate}" />
+      <Button Content="Cancel" Command="{Binding RunUpdateCancelCommand}" IsVisible="{Binding IsDownloadingUpdate}" />
+      <Button Content="Release notes" Command="{Binding OpenUpdatePageCommand}" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

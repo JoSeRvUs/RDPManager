@@ -1,0 +1,116 @@
+<c:ChromeWindow xmlns="https://github.com/avaloniaui"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:vm="using:RDPManager.Desktop.ViewModels"
+                xmlns:views="using:RDPManager.Desktop.Views"
+                xmlns:c="using:RDPManager.Desktop.Controls"
+                x:Class="RDPManager.Desktop.Views.ConnectionEditorWindow"
+                x:DataType="vm:ConnectionEditorViewModel"
+                Title="{Binding Title}"
+                Width="760" Height="600" MinWidth="680" MinHeight="480"
+                WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Icon="/Assets/app.ico">
+  <c:DialogLayout Title="{Binding Title}">
+    <c:DialogLayout.Navigation>
+      <ListBox Classes="rows" SelectedIndex="{Binding SelectedSection}">
+        <c:NavItem Glyph="&#xF4A3;" Text="General" />
+        <c:NavItem Glyph="&#xF4B6;" Text="Sign-in" />
+        <c:NavItem Glyph="&#xF359;" Text="Display" />
+        <c:NavItem Glyph="&#xF4B8;" Text="Devices" />
+        <c:NavItem Glyph="&#xF45A;" Text="Gateway" />
+        <c:NavItem Glyph="&#xF6BE;" Text="Security" />
+      </ListBox>
+    </c:DialogLayout.Navigation>
+
+    <c:DialogLayout.Hint>
+      <TextBlock Classes="error" Text="{Binding Error}" VerticalAlignment="Center" />
+    </c:DialogLayout.Hint>
+    <c:DialogLayout.Buttons>
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button Content="Cancel" IsCancel="True" Click="OnCancel" />
+        <Button Content="Save" Classes="accent" IsDefault="True" Click="OnSave" />
+      </StackPanel>
+    </c:DialogLayout.Buttons>
+
+    <ScrollViewer>
+      <StackPanel Classes="dialogBody">
+        <!-- 0 General -->
+        <StackPanel IsVisible="{Binding SelectedSection, Converter={x:Static vm:Converters.SectionIs}, ConverterParameter=0}">
+          <TextBlock Classes="section" Text="Connection" />
+          <Grid Classes="field" ColumnDefinitions="136,12,*">
+            <TextBlock Classes="label" Text="Name" />
+            <TextBox x:Name="NameBox" Grid.Column="2" Text="{Binding Name}" PlaceholderText="optional" />
+          </Grid>
+          <Grid Classes="field" ColumnDefinitions="136,12,*,8,72">
+            <TextBlock Classes="label" Text="Host and port" />
+            <TextBox x:Name="HostBox" Grid.Column="2" Text="{Binding Host}" PlaceholderText="server01.contoso.com" />
+            <TextBox Grid.Column="4" Text="{Binding Port}" PlaceholderText="3389" />
+          </Grid>
+          <Grid Classes="field" ColumnDefinitions="136,12,*">
+            <TextBlock Classes="label" Text="Folder" />
+            <ComboBox Grid.Column="2" ItemsSource="{Binding Folders}" SelectedItem="{Binding SelectedFolder}" HorizontalAlignment="Stretch" />
+          </Grid>
+          <Grid Classes="field" ColumnDefinitions="136,12,*">
+            <TextBlock Classes="label" Text="Tags" />
+            <TextBox Grid.Column="2" Text="{Binding Tags}" PlaceholderText="sql, production" />
+          </Grid>
+          <Grid Classes="field" ColumnDefinitions="136,12,*">
+            <TextBlock Classes="label" Text="Favourite" />
+            <ToggleSwitch Grid.Column="2" IsChecked="{Binding IsFavorite}" OnContent="" OffContent="" VerticalAlignment="Center" />
+          </Grid>
+
+          <TextBlock Classes="section gap" Text="Appearance" />
+          <Grid Classes="field" ColumnDefinitions="136,12,*">
+            <TextBlock Classes="label tiles" Text="Icon" />
+            <ListBox Grid.Column="2" Classes="tiles" ItemsSource="{Binding IconOptions}" SelectedItem="{Binding SelectedIcon}" SelectionMode="AlwaysSelected">
+              <ListBox.ItemTemplate>
+                <!-- Shown in the chosen colour, as it will look in the list. -->
+                <DataTemplate x:DataType="vm:IconOption">
+                  <Panel>
+                    <TextBlock Classes="icon" Text="{Binding Glyph}"
+                               IsVisible="{Binding $parent[ListBox].((vm:ConnectionEditorViewModel)DataContext).SelectedIconColor.IsDefault, FallbackValue=True}" />
+                    <TextBlock Classes="icon filled" Text="{Binding FilledGlyph}"
+                               Foreground="{Binding $parent[ListBox].((vm:ConnectionEditorViewModel)DataContext).SelectedIconColor.Brush}"
+                               IsVisible="{Binding !$parent[ListBox].((vm:ConnectionEditorViewModel)DataContext).SelectedIconColor.IsDefault, FallbackValue=False}" />
+                  </Panel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </Grid>
+          <Grid Classes="field" ColumnDefinitions="136,12,*">
+            <TextBlock Classes="label tiles" Text="Colour" />
+            <ListBox Grid.Column="2" Classes="tiles small" ItemsSource="{Binding ColorOptions}" SelectedItem="{Binding SelectedIconColor}"
+                     ItemTemplate="{StaticResource ColorTile}" SelectionMode="AlwaysSelected" />
+          </Grid>
+        </StackPanel>
+
+        <!-- 1 Sign-in -->
+        <StackPanel IsVisible="{Binding SelectedSection, Converter={x:Static vm:Converters.SectionIs}, ConverterParameter=1}">
+          <TextBlock Classes="section" Text="Sign-in" />
+          <Grid Classes="field" ColumnDefinitions="136,12,*" IsEnabled="{Binding !Overrides.UsesCyberArk}">
+            <TextBlock Classes="label" Text="User" />
+            <TextBox Grid.Column="2" Text="{Binding UserName}" PlaceholderText="DOMAIN\user, user@domain" />
+          </Grid>
+          <Grid Classes="field" ColumnDefinitions="136,12,*" IsEnabled="{Binding !Overrides.UsesCyberArk}">
+            <TextBlock Classes="label" Text="Domain" />
+            <TextBox Grid.Column="2" Text="{Binding Domain}" PlaceholderText="optional" />
+          </Grid>
+          <Panel Margin="0,16,0,0" IsVisible="{Binding Overrides.OffersCyberArk}">
+            <views:SettingsOverridesView DataContext="{Binding Overrides}" Section="CyberArk" />
+          </Panel>
+        </StackPanel>
+
+        <Panel IsVisible="{Binding SelectedSection, Converter={x:Static vm:Converters.SectionIs}, ConverterParameter=2}">
+          <views:SettingsOverridesView DataContext="{Binding Overrides}" Section="Display" />
+        </Panel>
+        <Panel IsVisible="{Binding SelectedSection, Converter={x:Static vm:Converters.SectionIs}, ConverterParameter=3}">
+          <views:SettingsOverridesView DataContext="{Binding Overrides}" Section="Devices" />
+        </Panel>
+        <Panel IsVisible="{Binding SelectedSection, Converter={x:Static vm:Converters.SectionIs}, ConverterParameter=4}">
+          <views:SettingsOverridesView DataContext="{Binding Overrides}" Section="Gateway" />
+        </Panel>
+        <Panel IsVisible="{Binding SelectedSection, Converter={x:Static vm:Converters.SectionIs}, ConverterParameter=5}">
+          <views:SettingsOverridesView DataContext="{Binding Overrides}" Section="Security" />
+        </Panel>
+      </StackPanel>
+    </ScrollViewer>
+  </c:DialogLayout>
+</c:ChromeWindow>

@@ -1,0 +1,20 @@
+<c:ChromeWindow xmlns="https://github.com/avaloniaui"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:c="using:RDPManager.Desktop.Controls"
+                x:Class="RDPManager.Desktop.Views.TextPromptWindow"
+                Width="480" SizeToContent="Height" CanResize="False"
+                WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Icon="/Assets/app.ico">
+  <c:DialogLayout x:Name="Layout" Title="RDPManager">
+    <c:DialogLayout.Buttons>
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button Content="Cancel" IsCancel="True" Click="OnCancel" />
+        <Button Content="Continue" Classes="accent" IsDefault="True" Click="OnConfirm" />
+      </StackPanel>
+    </c:DialogLayout.Buttons>
+    <StackPanel Classes="dialogBody" Spacing="8">
+      <TextBlock x:Name="HeadingText" Classes="title" TextWrapping="Wrap" Margin="0,8,0,0" />
+      <TextBlock x:Name="MessageText" TextWrapping="Wrap" Foreground="{DynamicResource Text2Brush}" />
+      <TextBox x:Name="AnswerBox" />
+    </StackPanel>
+  </c:DialogLayout>
+</c:ChromeWindow>

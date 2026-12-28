@@ -1,0 +1,19 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RDPManager.Desktop.ViewModels"
+             x:Class="RDPManager.Desktop.Views.SessionActions"
+             x:DataType="vm:SessionViewModel">
+  <!-- The same three buttons, in the same order, wherever a session is. -->
+  <StackPanel Classes="tools">
+    <Button x:Name="CtrlAltDelButton" Classes="icon" Command="{Binding Owner.SendCtrlAltDelCommand}" CommandParameter="{Binding}" IsEnabled="{Binding IsConnected}" ToolTip.Tip="Send Ctrl+Alt+Del">
+      <TextBlock Classes="icon" Text="&#xF4B8;" />
+    </Button>
+    <Button x:Name="ReconnectButton" Classes="icon" Command="{Binding Owner.ReconnectCommand}" CommandParameter="{Binding}" IsEnabled="{Binding CanReconnectNow}" ToolTip.Tip="Reconnect">
+      <TextBlock Classes="icon" Text="&#xF13D;" />
+    </Button>
+    <Button x:Name="DisconnectButton" Classes="icon" Command="{Binding Owner.DisconnectSessionCommand}" CommandParameter="{Binding}" IsEnabled="{Binding CanDisconnect}" ToolTip.Tip="Disconnect">
+      <TextBlock Classes="icon" Text="&#xF60E;" />
+    </Button>
+    <Border Classes="separator" />
+  </StackPanel>
+</UserControl>

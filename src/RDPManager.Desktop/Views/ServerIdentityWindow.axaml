@@ -1,0 +1,43 @@
+<c:ChromeWindow xmlns="https://github.com/avaloniaui"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:vm="using:RDPManager.Desktop.ViewModels"
+                xmlns:c="using:RDPManager.Desktop.Controls"
+                x:Class="RDPManager.Desktop.Views.ServerIdentityWindow"
+                x:DataType="vm:ServerIdentityViewModel"
+                Title="{Binding Title}"
+                Width="480" SizeToContent="Height" CanResize="False"
+                WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Icon="/Assets/app.ico">
+  <!-- Replaces Windows' "The remote computer could not be authenticated" dialog. -->
+  <c:DialogLayout Title="{Binding Title}">
+    <c:DialogLayout.Buttons>
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button Content="Cancel" IsCancel="True" IsDefault="True" Click="OnCancel" />
+        <Button Content="Connect anyway" Classes="accent" Click="OnConnect" />
+      </StackPanel>
+    </c:DialogLayout.Buttons>
+
+    <StackPanel Classes="dialogBody">
+      <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,8">
+        <TextBlock Classes="icon" Text="&#xF6BE;" Foreground="{DynamicResource LedWaitBrush}" />
+        <TextBlock Text="{Binding Headline}" Classes="title" VerticalAlignment="Center" />
+      </StackPanel>
+      <Grid Classes="field" ColumnDefinitions="112,12,*">
+        <TextBlock Classes="label" Text="Computer" />
+        <TextBlock Grid.Column="2" Text="{Binding Address}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+      </Grid>
+      <Grid Classes="field" ColumnDefinitions="112,12,*" IsVisible="{Binding HasCertificateName}">
+        <TextBlock Classes="label" Text="Certificate for" />
+        <TextBlock Grid.Column="2" Text="{Binding CertificateName}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+      </Grid>
+      <Grid Classes="field" ColumnDefinitions="112,12,*" IsVisible="{Binding HasThumbprint}">
+        <TextBlock Classes="label" Text="Fingerprint" />
+        <TextBlock Grid.Column="2" Classes="mono" Text="{Binding ShortThumbprint}" ToolTip.Tip="{Binding Thumbprint}" VerticalAlignment="Center" />
+      </Grid>
+      <Grid Classes="field" ColumnDefinitions="112,12,*">
+        <TextBlock Classes="label" Text="Problem" VerticalAlignment="Top" Margin="0,8,0,0" />
+        <TextBlock Grid.Column="2" Text="{Binding ProblemText}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,8" />
+      </Grid>
+      <CheckBox IsChecked="{Binding RememberChoice}" Content="Remember certificate" Margin="0,4,0,0" />
+    </StackPanel>
+  </c:DialogLayout>
+</c:ChromeWindow>

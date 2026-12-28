@@ -1,0 +1,39 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:RDPManager.Desktop.ViewModels"
+        xmlns:v="using:RDPManager.Desktop.Views"
+        x:Class="RDPManager.Desktop.Views.FullScreenBar"
+        x:DataType="vm:MainViewModel"
+        Title="RDPManager full-screen bar"
+        WindowDecorations="None" Topmost="True" ShowInTaskbar="False" CanResize="False" ShowActivated="False"
+        SizeToContent="WidthAndHeight" Background="Transparent" TransparencyLevelHint="Transparent">
+  <!-- The title bar of the session in full screen: the same as in a session's own window, hanging from the top edge. -->
+  <!-- Windows makes no window lower than 39 px: the bar lies at the top of it, or the session would show above. -->
+  <Border x:Name="Bar" Width="800" Height="37" VerticalAlignment="Top" Background="{DynamicResource FrameBrush}" BorderBrush="{DynamicResource FlyoutStrokeBrush}" BorderThickness="1,0,1,1"
+          CornerRadius="0,0,6,6" ClipToBounds="True">
+    <DockPanel LastChildFill="True">
+      <Button DockPanel.Dock="Right" Classes="caption close" Content="&#xE8BB;" Command="{Binding CloseSessionCommand}" CommandParameter="{Binding SelectedSession}"
+              ToolTip.Tip="Close session" />
+      <Button DockPanel.Dock="Right" Classes="caption" Content="&#xE923;" Command="{Binding ExitFullScreenCommand}" ToolTip.Tip="Leave full screen (Ctrl+Alt+Break)" />
+      <Button DockPanel.Dock="Right" Classes="caption" Content="&#xE921;" Click="OnMinimize" ToolTip.Tip="Minimize" />
+      <StackPanel DockPanel.Dock="Right" Classes="tools" Margin="4,0">
+        <!-- Straight to the next live session; only while there is more than one. -->
+        <StackPanel x:Name="SwitchButtons" Classes="tools" IsVisible="False">
+          <Button Classes="icon" Command="{Binding PreviousTabCommand}" ToolTip.Tip="Previous session">
+            <TextBlock Classes="icon" Text="&#xF2AA;" />
+          </Button>
+          <Button Classes="icon" Command="{Binding NextTabCommand}" ToolTip.Tip="Next session">
+            <TextBlock Classes="icon" Text="&#xF2B0;" />
+          </Button>
+        </StackPanel>
+        <Button x:Name="MonitorsButton" Classes="icon" Classes.on="{Binding SpanAllMonitors}" Command="{Binding ToggleSpanAllMonitorsCommand}" ToolTip.Tip="All monitors">
+          <TextBlock Classes="icon" Text="&#xEB96;" />
+        </Button>
+        <Button x:Name="PinButton" Classes="icon" Click="OnPin" ToolTip.Tip="Keep visible">
+          <TextBlock Classes="icon" Text="&#xF601;" />
+        </Button>
+      </StackPanel>
+      <v:SessionHeader DataContext="{Binding SelectedSession}" />
+    </DockPanel>
+  </Border>
+</Window>

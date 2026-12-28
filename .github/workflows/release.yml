@@ -1,0 +1,63 @@
+name: Release
+
+# A tag "v1.2.3" builds, tests and publishes that version. Installed apps find it through GitHub's list of releases.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    env:
+      GH_TOKEN: ${{ github.token }}
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Check the version
+        run: |
+          [xml] $project = Get-Content src/RDPManager.Desktop/RDPManager.Desktop.csproj
+          $version = @($project.Project.PropertyGroup.InformationalVersion | Where-Object { $_ })[0]
+          if ("v$version" -ne $env:GITHUB_REF_NAME) { throw "The tag is $env:GITHUB_REF_NAME, but the project has version $version." }
+          $notes = (Get-Content docs/RELEASE-NOTES.md -Raw) -split '(?m)^## ' | Where-Object { $_ -match "^$([regex]::Escape($version))\b" } | Select-Object -First 1
+          if (-not $notes) { throw "docs/RELEASE-NOTES.md has no section ""## $version""." }
+          "VERSION=$version" >> $env:GITHUB_ENV
+          ($notes -split "\r?\n" | Select-Object -Skip 1) -join "`n" | Set-Content notes.md
+
+      - name: Build and test
+        run: ./build/build.ps1
+
+      - name: Package
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}/Inno Setup */ISCC.exe")) { choco install innosetup -y --no-progress }
+          ./build/package.ps1 -Installer -UpdateRepository $env:GITHUB_REPOSITORY
+          New-Item -ItemType Directory release | Out-Null
+          Copy-Item "artifacts/RDPManager-$env:VERSION-setup.exe", "artifacts/RDPManager-$env:VERSION-win-x64.zip" release
+          Copy-Item samples/demo/library.json release/RDPManager-sample-library.json
+          Get-ChildItem release | ForEach-Object { "$((Get-FileHash $_ -Algorithm SHA256).Hash.ToLowerInvariant())  $($_.Name)" } | Set-Content release/SHA256SUMS.txt
+          Get-Content release/SHA256SUMS.txt
+
+      - name: Attest where the files were built
+        uses: actions/attest@v4
+        with:
+          subject-path: |
+            release/*.exe
+            release/*.zip
+
+      - name: Publish
+        run: |
+          $kind = $env:VERSION.Contains('-') ? '--prerelease' : '--latest'
+          $files = (Get-ChildItem release).FullName
+          gh release create $env:GITHUB_REF_NAME @files --verify-tag --title "RDPManager $env:VERSION" --notes-file notes.md $kind
+          if ($LASTEXITCODE -ne 0) { throw 'publishing failed' }

@@ -1,0 +1,222 @@
+<c:ChromeWindow xmlns="https://github.com/avaloniaui"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:vm="using:RDPManager.Desktop.ViewModels"
+                xmlns:v="using:RDPManager.Desktop.Views"
+                xmlns:views="using:RDPManager.Desktop.Views"
+                xmlns:c="using:RDPManager.Desktop.Controls"
+                x:Class="RDPManager.Desktop.Views.SettingsWindow"
+                x:DataType="vm:SettingsViewModel"
+                Title="Settings"
+                Width="760" Height="600" MinWidth="680" MinHeight="480"
+                WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Icon="/Assets/app.ico">
+  <Window.Resources>
+    <ControlTheme x:Key="ThemeCard" TargetType="RadioButton">
+      <Setter Property="Width" Value="124" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="Card" CornerRadius="6" Padding="8" Background="Transparent">
+            <ContentPresenter Content="{TemplateBinding Content}" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^:pointerover /template/ Border#Card">
+        <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+      </Style>
+      <Style Selector="^:checked /template/ Border#Card">
+        <Setter Property="Background" Value="{DynamicResource SelectedBrush}" />
+      </Style>
+    </ControlTheme>
+  </Window.Resources>
+
+  <c:DialogLayout Title="Settings">
+    <c:DialogLayout.Navigation>
+      <ListBox Classes="rows" SelectedIndex="{Binding SelectedSection}">
+        <c:NavItem Glyph="&#xF592;" Text="Appearance" />
+        <c:NavItem Glyph="&#xF359;" Text="Defaults" />
+        <c:NavItem Text="CyberArk"><c:NavItem.Icon><c:CyberArkMark /></c:NavItem.Icon></c:NavItem>
+        <c:NavItem Glyph="&#xF4B8;" Text="Shortcuts" />
+        <c:NavItem Glyph="&#xF150;" Text="Data" />
+        <c:NavItem Glyph="&#xF4A3;" Text="About" />
+      </ListBox>
+    </c:DialogLayout.Navigation>
+
+    <c:DialogLayout.Hint>
+      <TextBlock Classes="error" Text="{Binding Error}" VerticalAlignment="Center" />
+    </c:DialogLayout.Hint>
+    <c:DialogLayout.Buttons>
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button Content="Cancel" IsCancel="True" Click="OnCancel" />
+        <Button Content="Save" Classes="accent" IsDefault="True" Click="OnSave" />
+      </StackPanel>
+    </c:DialogLayout.Buttons>
+
+    <ScrollViewer>
+      <StackPanel Classes="dialogBody">
+        <!-- 0 Appearance -->
+        <StackPanel IsVisible="{Binding SelectedSection, Converter={x:Static vm:Converters.SectionIs}, ConverterParameter=0}">
+          <TextBlock Classes="section" Text="Appearance" />
+          <Grid ColumnDefinitions="136,12,*" Margin="0,4">
+            <TextBlock Classes="label" Text="Theme" VerticalAlignment="Top" Margin="0,4,0,0" />
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+              <RadioButton Theme="{StaticResource ThemeCard}" GroupName="theme" IsChecked="{Binding IsSystemTheme}">
+                <StackPanel Spacing="8">
+                  <Grid ColumnDefinitions="*,*" Height="64" ClipToBounds="True">
+                    <Border CornerRadius="4,0,0,4" Background="#18181A" Padding="3,10,0,3">
+                      <Grid ColumnDefinitions="28,3,*"><Border CornerRadius="3" Background="#222225" /><Border Grid.Column="2" CornerRadius="3,0,0,3" Background="#222225" /></Grid>
+                    </Border>
+                    <Border Grid.Column="1" CornerRadius="0,4,4,0" Background="#F0F0F2" Padding="0,10,3,3">
+                      <Border CornerRadius="0,3,3,0" Background="#FFFFFF" />
+                    </Border>
+                  </Grid>
+                  <TextBlock Classes="small" Text="System" />
+                </StackPanel>
+              </RadioButton>
+              <RadioButton Theme="{StaticResource ThemeCard}" GroupName="theme" IsChecked="{Binding IsDarkTheme}">
+                <StackPanel Spacing="8">
+                  <Border Height="64" CornerRadius="4" Background="#18181A" Padding="3,10,3,3">
+                    <Grid ColumnDefinitions="28,3,*"><Border CornerRadius="3" Background="#222225" /><Border Grid.Column="2" CornerRadius="3" Background="#222225" /></Grid>
+                  </Border>
+                  <TextBlock Classes="small" Text="Dark" />
+                </StackPanel>
+              </RadioButton>
+              <RadioButton Theme="{StaticResource ThemeCard}" GroupName="theme" IsChecked="{Binding IsLightTheme}">
+                <StackPanel Spacing="8">
+                  <Border Height="64" CornerRadius="4" Background="#F0F0F2" Padding="3,10,3,3">
+                    <Grid ColumnDefinitions="28,3,*"><Border CornerRadius="3" Background="#FFFFFF" /><Border Grid.Column="2" CornerRadius="3" Background="#FFFFFF" /></Grid>
+                  </Border>
+                  <TextBlock Classes="small" Text="Light" />
+                </StackPanel>
+              </RadioButton>
+            </StackPanel>
+          </Grid>
+
+          <TextBlock Classes="section gap" Text="Start" />
+          <Grid Classes="field" ColumnDefinitions="136,12,*">
+            <TextBlock Classes="label" Text="Tabs" />
+            <CheckBox Grid.Column="2" IsChecked="{Binding ReopenTabs}" Content="Reopen last tabs" />
+          </Grid>
+        </StackPanel>
+
+        <!-- 1 Connection defaults: the top of the inheritance chain -->
+        <StackPanel IsVisible="{Binding SelectedSection, Converter={x:Static vm:Converters.SectionIs}, ConverterParameter=1}" Spacing="8">
+          <views:SettingsOverridesView DataContext="{Binding Defaults}" Section="Display" />
+          <views:SettingsOverridesView DataContext="{Binding Defaults}" Section="Devices" />
+          <views:SettingsOverridesView DataContext="{Binding Defaults}" Section="Gateway" />
+          <views:SettingsOverridesView DataContext="{Binding Defaults}" Section="Security" />
+        </StackPanel>
+
+        <!-- 2 CyberArk: the switch for all of it -->
+        <StackPanel IsVisible="{Binding SelectedSection, Converter={x:Static vm:Converters.SectionIs}, ConverterParameter=2}">
+          <TextBlock Classes="section" Text="CyberArk" />
+          <Grid Classes="field" ColumnDefinitions="136,12,*">
+            <TextBlock Classes="label" Text="Integration" />
+            <CheckBox Grid.Column="2" IsChecked="{Binding UseCyberArk}" Content="Enabled" />
+          </Grid>
+          <Grid Classes="field" ColumnDefinitions="136,12,*" IsVisible="{Binding UseCyberArk}" IsEnabled="{Binding CanChooseCyberArkRoute}">
+            <TextBlock Classes="label" Text="Route" />
+            <ComboBox Grid.Column="2" ItemsSource="{Binding CyberArkRoutes}" SelectedIndex="{Binding CyberArkRouteIndex}" HorizontalAlignment="Stretch" />
+          </Grid>
+          <StackPanel IsVisible="{Binding ShowsCyberArkForServers}">
+            <Grid Classes="field" ColumnDefinitions="136,12,*">
+              <TextBlock Classes="label" Text="Default account" />
+              <ComboBox Grid.Column="2" ItemsSource="{Binding Defaults.CyberArkChoices}" SelectedItem="{Binding Defaults.CyberArkChoice}" HorizontalAlignment="Stretch" IsTextSearchEnabled="True" />
+            </Grid>
+            <Grid Classes="field" ColumnDefinitions="136,12,*" IsVisible="{Binding Defaults.HasCyberArkNetwork}">
+              <TextBlock Classes="label" Text="Network" />
+              <TextBox Grid.Column="2" Text="{Binding Defaults.CyberArkNetwork}" PlaceholderText="optional" />
+            </Grid>
+            <Grid ColumnDefinitions="136,12,*">
+              <TextBlock Grid.Column="2" Classes="caption" Text="{Binding Defaults.CyberArkHint}" IsVisible="{Binding Defaults.CyberArkHint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            </Grid>
+          </StackPanel>
+        </StackPanel>
+
+        <!-- 3 Shortcuts -->
+        <StackPanel IsVisible="{Binding SelectedSection, Converter={x:Static vm:Converters.SectionIs}, ConverterParameter=3}">
+          <TextBlock Classes="section" Text="Keyboard shortcuts" />
+          <ItemsControl ItemsSource="{Binding Shortcuts}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ShortcutInfo">
+                <Grid ColumnDefinitions="*,Auto" Height="28">
+                  <TextBlock Classes="label" Text="{Binding Action}" />
+                  <TextBlock Grid.Column="1" Text="{Binding Keys}" VerticalAlignment="Center" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+
+        <!-- 4 Import and data -->
+        <StackPanel IsVisible="{Binding SelectedSection, Converter={x:Static vm:Converters.SectionIs}, ConverterParameter=4}">
+          <TextBlock Classes="section" Text="Import and export" />
+          <Grid Classes="field" ColumnDefinitions="136,12,*,Auto">
+            <TextBlock Classes="label" Text="Files" />
+            <TextBlock Grid.Column="2" Classes="caption" Text=".rdp, .json" VerticalAlignment="Center" />
+            <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8">
+              <Button Content="Import" Command="{Binding ImportLibraryCommand}" />
+              <Button Content="Export" Command="{Binding ExportLibraryCommand}" />
+            </StackPanel>
+          </Grid>
+          <TextBlock Classes="section gap" Text="Trusted computers" />
+          <TextBlock Classes="caption" Text="None" IsVisible="{Binding !HasPinnedServers}" Margin="0,4" />
+          <ItemsControl ItemsSource="{Binding PinnedServers}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:PinnedServer">
+                <Grid Classes="field" ColumnDefinitions="136,12,*,Auto">
+                  <TextBlock Classes="label" Text="{Binding Host}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Host}" />
+                  <TextBlock Grid.Column="2" Classes="mono caption" Text="{Binding ShortThumbprint}" ToolTip.Tip="{Binding Thumbprint}" VerticalAlignment="Center" />
+                  <Button Grid.Column="3" Content="Forget"
+                          Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).ForgetServerCommand}" CommandParameter="{Binding}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Classes="section gap" Text="Folders" />
+          <Grid Classes="field" ColumnDefinitions="136,12,*,Auto">
+            <TextBlock Classes="label" Text="Library" />
+            <TextBlock Grid.Column="2" Classes="caption" Text="{Binding DataFolder}" Margin="0,0,12,0" ToolTip.Tip="{Binding $self.Text}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            <Button Grid.Column="3" Content="Open" Command="{Binding OpenDataFolderCommand}" />
+          </Grid>
+          <Grid Classes="field" ColumnDefinitions="136,12,*,Auto">
+            <TextBlock Classes="label" Text="Logs" />
+            <TextBlock Grid.Column="2" Classes="caption" Text="{Binding LogFolder}" Margin="0,0,12,0" ToolTip.Tip="{Binding $self.Text}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            <Button Grid.Column="3" Content="Open" Command="{Binding OpenLogFolderCommand}" />
+          </Grid>
+        </StackPanel>
+
+        <!-- 5 About -->
+        <StackPanel IsVisible="{Binding SelectedSection, Converter={x:Static vm:Converters.SectionIs}, ConverterParameter=5}">
+          <TextBlock Classes="section" Text="About" />
+          <Grid Classes="field" ColumnDefinitions="136,12,*">
+            <TextBlock Classes="label" Text="Version" />
+            <TextBlock Grid.Column="2" Text="{Binding Version}" VerticalAlignment="Center" />
+          </Grid>
+          <Grid Classes="field" ColumnDefinitions="136,12,*" IsVisible="{Binding Main.CanCheckForUpdates}">
+            <TextBlock Classes="label" Text="Updates" />
+            <CheckBox Grid.Column="2" IsChecked="{Binding CheckForUpdates}" Content="Check daily" />
+          </Grid>
+          <Grid ColumnDefinitions="136,12,*" IsVisible="{Binding Main.CanCheckForUpdates}">
+            <Panel Grid.Column="2" Margin="0,4,0,12">
+              <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding !Main.HasUpdate}">
+                <Button Content="Check now" Command="{Binding CheckUpdatesNowCommand}" />
+                <TextBlock Classes="caption" Text="{Binding UpdateStatus}" VerticalAlignment="Center" />
+              </StackPanel>
+              <v:UpdateView DataContext="{Binding Main}" IsVisible="{Binding HasUpdate}" />
+            </Panel>
+          </Grid>
+          <Grid Classes="field" ColumnDefinitions="136,12,*">
+            <TextBlock Classes="label" Text="Remote Desktop" />
+            <TextBlock Grid.Column="2" Classes="caption" TextWrapping="Wrap" VerticalAlignment="Center"
+                       Text="Microsoft RDP client, Devolutions MsRdpEx" />
+          </Grid>
+          <Grid Classes="field" ColumnDefinitions="136,12,*">
+            <TextBlock Classes="label" Text="Components" />
+            <TextBlock Grid.Column="2" Classes="caption" TextWrapping="Wrap" VerticalAlignment="Center"
+                       Text="Avalonia UI, CommunityToolkit.Mvvm, Serilog, Fluent System Icons (MIT)" />
+          </Grid>
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+  </c:DialogLayout>
+</c:ChromeWindow>

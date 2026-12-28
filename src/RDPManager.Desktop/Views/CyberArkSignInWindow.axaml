@@ -1,0 +1,58 @@
+<c:ChromeWindow xmlns="https://github.com/avaloniaui"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:vm="using:RDPManager.Desktop.ViewModels"
+                xmlns:c="using:RDPManager.Desktop.Controls"
+                x:Class="RDPManager.Desktop.Views.CyberArkSignInWindow"
+                x:DataType="vm:CyberArkSignInViewModel"
+                Title="Sign in to CyberArk"
+                Width="480" SizeToContent="Height" CanResize="False"
+                WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Icon="/Assets/app.ico">
+  <c:DialogLayout Title="Sign in to CyberArk">
+    <c:DialogLayout.Hint>
+      <TextBlock Classes="error" Text="{Binding Error}" VerticalAlignment="Center" TextWrapping="Wrap" />
+    </c:DialogLayout.Hint>
+    <c:DialogLayout.Buttons>
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button Content="Cancel" IsCancel="True" Click="OnCancel" />
+        <Button Content="{Binding PrimaryText}" Classes="accent" IsDefault="True" Click="OnPrimary" IsVisible="{Binding !IsBrowser}" />
+      </StackPanel>
+    </c:DialogLayout.Buttons>
+
+    <StackPanel Classes="dialogBody">
+      <Border Classes="note" Margin="0,4" IsVisible="{Binding HasNotice}">
+        <TextBlock Text="{Binding Notice}" TextWrapping="Wrap" />
+      </Border>
+
+      <!-- Tenant and account -->
+      <StackPanel IsVisible="{Binding IsDetails}">
+        <Grid Classes="field" ColumnDefinitions="112,12,*">
+          <TextBlock Classes="label" Text="Tenant" />
+          <TextBox x:Name="TenantBox" Grid.Column="2" Text="{Binding Tenant}" PlaceholderText="contoso"
+                   IsReadOnly="{Binding TenantSetByPolicy}" />
+        </Grid>
+        <Grid Classes="field" ColumnDefinitions="112,12,*">
+          <TextBlock Classes="label" Text="User" />
+          <TextBox x:Name="UserNameBox" Grid.Column="2" Text="{Binding UserName}" PlaceholderText="name@company.com" />
+        </Grid>
+      </StackPanel>
+
+      <!-- Waiting for the browser -->
+      <StackPanel IsVisible="{Binding IsBrowser}" Spacing="8" Margin="0,4">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <ProgressBar IsIndeterminate="True" Width="64" VerticalAlignment="Center" />
+          <TextBlock Text="Waiting for browser" FontWeight="SemiBold" VerticalAlignment="Center" />
+        </StackPanel>
+        <TextBlock Classes="meta" HorizontalAlignment="Left" TextWrapping="Wrap" Text="{Binding UserName}" />
+        <Button Content="Reopen browser" Command="{Binding OpenBrowserAgainCommand}" HorizontalAlignment="Left" />
+      </StackPanel>
+
+      <!-- PIN from the browser -->
+      <StackPanel IsVisible="{Binding IsPin}" Spacing="8" Margin="0,4">
+        <Grid Classes="field" ColumnDefinitions="112,12,*">
+          <TextBlock Classes="label" Text="PIN" />
+          <TextBox x:Name="PinBox" Grid.Column="2" Text="{Binding Pin}" PlaceholderText="shown in browser" />
+        </Grid>
+      </StackPanel>
+    </StackPanel>
+  </c:DialogLayout>
+</c:ChromeWindow>

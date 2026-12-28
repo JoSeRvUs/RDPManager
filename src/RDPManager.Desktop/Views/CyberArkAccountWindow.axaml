@@ -1,0 +1,33 @@
+<c:ChromeWindow xmlns="https://github.com/avaloniaui"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:vm="using:RDPManager.Desktop.ViewModels"
+                xmlns:c="using:RDPManager.Desktop.Controls"
+                x:Class="RDPManager.Desktop.Views.CyberArkAccountWindow"
+                x:DataType="vm:CyberArkAccountPromptViewModel"
+                Title="CyberArk"
+                Width="480" SizeToContent="Height" CanResize="False"
+                WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Icon="/Assets/app.ico">
+  <c:DialogLayout Title="CyberArk">
+    <c:DialogLayout.Hint>
+      <TextBlock Classes="error" Text="{Binding Error}" VerticalAlignment="Center" TextWrapping="Wrap" />
+    </c:DialogLayout.Hint>
+    <c:DialogLayout.Buttons>
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button Content="Connect directly" Click="OnDirectly" />
+        <Button Content="Use CyberArk" Classes="accent" IsDefault="True" Click="OnPrimary" />
+      </StackPanel>
+    </c:DialogLayout.Buttons>
+
+    <StackPanel Classes="dialogBody">
+      <TextBlock Classes="title" Text="Default account" Margin="0,8,0,4" />
+      <Grid Classes="field" ColumnDefinitions="112,12,*">
+        <TextBlock Classes="label" Text="Account" />
+        <ComboBox x:Name="AccountBox" Grid.Column="2" ItemsSource="{Binding Choices}" SelectedItem="{Binding Choice}" HorizontalAlignment="Stretch" IsTextSearchEnabled="True" />
+      </Grid>
+      <Grid Classes="field" ColumnDefinitions="112,12,*">
+        <TextBlock Classes="label" Text="Network" />
+        <TextBox Grid.Column="2" Text="{Binding Network}" PlaceholderText="optional" />
+      </Grid>
+    </StackPanel>
+  </c:DialogLayout>
+</c:ChromeWindow>

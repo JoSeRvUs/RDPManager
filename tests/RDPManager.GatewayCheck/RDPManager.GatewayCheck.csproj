@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Proves on the wire that the engine signs in to a gateway with a token (docs/development/TESTING.md). Never shipped. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <ApplicationManifest>..\..\src\RDPManager.Desktop\app.manifest</ApplicationManifest>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\RDPManager.Rdp\RDPManager.Rdp.csproj" />
+    <ProjectReference Include="..\RDPManager.Simulator\RDPManager.Simulator.csproj" />
+  </ItemGroup>
+</Project>

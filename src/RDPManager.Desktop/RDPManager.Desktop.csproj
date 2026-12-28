@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>RDPManager</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <Version>1.0.0</Version>
+    <InformationalVersion>1.0.0</InformationalVersion>
+    <Description>RDPManager - Remote Desktop manager</Description>
+    <!-- GitHub repository ("owner/name") whose releases the update check looks at. Empty: no update check. -->
+    <UpdateRepository Condition="'$(UpdateRepository)' == ''"></UpdateRepository>
+  </PropertyGroup>
+  <ItemGroup>
+    <AssemblyMetadata Include="UpdateRepository" Value="$(UpdateRepository)" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="RDPManager.Desktop.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
+  <!-- The packaged app (build/package.ps1) has no test scenario, no developer hooks and no test library. -->
+  <PropertyGroup Condition="'$(Production)' == 'true'">
+    <DefineConstants>$(DefineConstants);PRODUCTION</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(Production)' == 'true'">
+    <Compile Remove="Services\E2EScenario.cs;Services\DiagnosticHooks.cs;Services\TestLibrary.cs" />
+  </ItemGroup>
+  <!-- Debug builds always open the test library (Services/TestLibrary.cs). -->
+  <ItemGroup Condition="'$(Configuration)' == 'Debug'">
+    <None Include="..\..\samples\large\*.json" Link="TestLibrary\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Serilog" />
+    <PackageReference Include="Serilog.Sinks.File" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\RDPManager.Core\RDPManager.Core.csproj" />
+    <ProjectReference Include="..\RDPManager.Storage\RDPManager.Storage.csproj" />
+    <ProjectReference Include="..\RDPManager.Rdp\RDPManager.Rdp.csproj" />
+    <ProjectReference Include="..\RDPManager.Integrations.CyberArk\RDPManager.Integrations.CyberArk.csproj" />
+  </ItemGroup>
+</Project>

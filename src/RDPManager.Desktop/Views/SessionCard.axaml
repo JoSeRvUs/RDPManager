@@ -1,0 +1,25 @@
+<c:SessionPart xmlns="https://github.com/avaloniaui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:vm="using:RDPManager.Desktop.ViewModels"
+               xmlns:c="using:RDPManager.Desktop.Controls"
+               x:Class="RDPManager.Desktop.Views.SessionCard"
+               x:DataType="vm:SessionViewModel">
+  <!-- A line without a value is not there. The texts are made in ViewModels/SessionViewModel.Details.cs. -->
+  <StackPanel Classes="panel" Margin="4,8">
+    <c:PanelHeader Title="{Binding Title}" Detail="{Binding ConnectedForText}" IsBusy="{Binding IsConnecting}" IsReady="{Binding IsConnected}" IsFailed="{Binding IsFailed}" />
+    <StackPanel Spacing="4">
+      <c:Fact Label="Host" Value="{Binding HostDetail}" />
+      <c:Fact Label="Address" Value="{Binding AddressDetail}" />
+      <c:Fact Label="User" Value="{Binding UserDetail}" />
+      <c:Fact Label="Route" Value="{Binding RouteDetail}" />
+      <c:Fact Label="Network" Value="{Binding NetworkDetail}" />
+      <c:Fact Label="Display" Value="{Binding DisplayDetail}" />
+      <c:Fact Label="Sign-in" Value="{Binding SignInDetail}" />
+      <c:Fact Label="Certificate" Value="{Binding CertificateDetail}" />
+      <c:Fact Label="Shared" Value="{Binding SharedDetail}" />
+      <c:Fact Label="Port" Value="{Binding PortDetail}" />
+      <c:Fact Label="Last session" Value="{Binding LastSessionDetail}" />
+      <c:Fact Label="Ended" Value="{Binding EndedDetail}" />
+    </StackPanel>
+  </StackPanel>
+</c:SessionPart>

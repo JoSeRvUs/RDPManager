@@ -1,0 +1,75 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RDPManager.Desktop.ViewModels"
+             x:Class="RDPManager.Desktop.Views.SessionView"
+             x:DataType="vm:SessionViewModel">
+  <!-- The engine's window, or the app's own status page while the session isn't signed in. -->
+  <UserControl.Styles>
+    <!-- The engine's window while connecting: it must exist and be visible to Windows, but it is drawn above everything.
+         So it is one point, far outside the window, which clips it away. -->
+    <Style Selector="ContentControl.point">
+      <Setter Property="Width" Value="1" />
+      <Setter Property="Height" Value="1" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="VerticalAlignment" Value="Top" />
+      <Setter Property="Margin" Value="-10000,-10000,0,0" />
+    </Style>
+    <Style Selector="StackPanel.page">
+      <Setter Property="Margin" Value="16" />
+    </Style>
+    <Style Selector=":is(UserControl).compact StackPanel.page">
+      <Setter Property="Margin" Value="8" />
+    </Style>
+    <Style Selector="StackPanel.detail">
+      <Setter Property="Margin" Value="8,0,0,0" />
+    </Style>
+    <!-- A small cell of the grid: what happened and the one thing to do. The rest is in the tooltip and the tab's menu. -->
+    <Style Selector=":is(UserControl).compact :is(Control).detail">
+      <Setter Property="Height" Value="0" />
+      <Setter Property="Width" Value="0" />
+      <Setter Property="Margin" Value="0" />
+      <Setter Property="ClipToBounds" Value="True" />
+      <Setter Property="IsEnabled" Value="False" />
+    </Style>
+    <Style Selector=":is(UserControl).compact TextBlock.title">
+      <Setter Property="FontSize" Value="13" />
+    </Style>
+  </UserControl.Styles>
+  <Panel>
+    <ContentControl Content="{Binding HostView}" IsVisible="{Binding IsViewRealized}" Classes.point="{Binding !IsViewVisible}"
+                    HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+    <Border Classes="card" IsVisible="{Binding IsStatusPageVisible}">
+      <StackPanel Classes="page" VerticalAlignment="Center" Spacing="8" MaxWidth="520">
+        <DockPanel HorizontalAlignment="Center">
+          <Border DockPanel.Dock="Left" Classes="led" Margin="0,0,8,0"
+                  Classes.connecting="{Binding IsConnecting}" Classes.connected="{Binding IsConnected}" Classes.failed="{Binding IsFailed}" />
+          <TextBlock Classes="title" Text="{Binding StatusPageTitle}" MaxLines="2" TextTrimming="CharacterEllipsis" />
+        </DockPanel>
+        <TextBlock Classes="caption detail" Text="{Binding Address}" IsVisible="{Binding HasOwnAddress}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        <!-- connecting -->
+        <StackPanel IsVisible="{Binding IsConnecting}" Spacing="12" Margin="0,8,0,0">
+          <ProgressBar IsIndeterminate="True" />
+          <TextBlock Classes="caption detail" Text="{Binding StatusText}" IsVisible="{Binding HasStatusDetail}" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
+          <Button Content="Cancel" HorizontalAlignment="Center" IsVisible="{Binding !IsReconnecting}" Command="{Binding Owner.CloseSessionCommand}" CommandParameter="{Binding}" />
+          <Button Content="Stop trying" HorizontalAlignment="Center" IsVisible="{Binding IsReconnecting}" Command="{Binding Owner.DisconnectSessionCommand}" CommandParameter="{Binding}" />
+        </StackPanel>
+        <!-- failed / disconnected -->
+        <StackPanel IsVisible="{Binding CanReconnect}" Spacing="12" Margin="0,8,0,0" HorizontalAlignment="Center">
+          <Panel Classes="detail">
+            <Border Classes="note" Classes.failed="{Binding IsFailed}" IsVisible="{Binding HasReason}">
+              <TextBlock Text="{Binding ErrorText}" TextWrapping="Wrap" />
+            </Border>
+          </Panel>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+            <Button Classes="accent" Content="{Binding ReconnectText}" Command="{Binding Owner.ReconnectCommand}" CommandParameter="{Binding}" />
+            <StackPanel Classes="detail" Orientation="Horizontal" Spacing="8">
+              <!-- Editing the library is the main window's job. -->
+              <Button Content="Properties" IsVisible="{Binding !IsDetached}" Command="{Binding Owner.EditSessionConnectionCommand}" CommandParameter="{Binding}" />
+              <Button Content="{Binding CloseText}" Command="{Binding Owner.CloseSessionCommand}" CommandParameter="{Binding}" />
+            </StackPanel>
+          </StackPanel>
+        </StackPanel>
+      </StackPanel>
+    </Border>
+  </Panel>
+</UserControl>
