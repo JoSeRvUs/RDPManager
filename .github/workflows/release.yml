@@ -45,7 +45,8 @@ jobs:
           New-Item -ItemType Directory release | Out-Null
           Copy-Item "artifacts/RDPManager-$env:VERSION-setup.exe", "artifacts/RDPManager-$env:VERSION-win-x64.zip" release
           Copy-Item samples/demo/library.json release/RDPManager-sample-library.json
-          Get-ChildItem release | ForEach-Object { "$((Get-FileHash $_ -Algorithm SHA256).Hash.ToLowerInvariant())  $($_.Name)" } | Set-Content release/SHA256SUMS.txt
+          $sums = Get-ChildItem release | ForEach-Object { "$((Get-FileHash $_ -Algorithm SHA256).Hash.ToLowerInvariant())  $($_.Name)`n" }
+          Set-Content release/SHA256SUMS.txt (-join $sums) -NoNewline
           Get-Content release/SHA256SUMS.txt
 
       - name: Attest where the files were built
