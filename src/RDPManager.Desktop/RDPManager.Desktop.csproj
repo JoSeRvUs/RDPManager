@@ -5,8 +5,8 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
-    <Version>1.0.0</Version>
-    <InformationalVersion>1.0.0</InformationalVersion>
+    <Version>1.0.1</Version>
+    <InformationalVersion>1.0.1</InformationalVersion>
     <Description>RDPManager - Remote Desktop manager</Description>
     <!-- GitHub repository ("owner/name") whose releases the update check looks at. Empty: no update check. -->
     <UpdateRepository Condition="'$(UpdateRepository)' == ''"></UpdateRepository>

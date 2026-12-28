@@ -76,14 +76,25 @@ public sealed partial class MainViewModel
             return;
         }
 
-        SearchText = string.Empty;
         if (item.Host is { } host)
         {
+            SearchText = string.Empty;
             await ConnectToHostAsync(host, item.Directly);
         }
         else if (item.Node is { } node)
         {
-            await ConnectEntryAsync(node.Entry, reuse: null);
+            await ConnectAsync(node);
+        }
+    }
+
+    /// <summary>From a search result back to the tree, open at its place. Without a search the tree stays as it is.</summary>
+    [RelayCommand]
+    private void ShowInTree(ConnectionNodeViewModel? node)
+    {
+        if (IsSearching && node is not null)
+        {
+            SearchText = string.Empty;
+            Reveal(node.Entry);
         }
     }
 
@@ -93,7 +104,7 @@ public sealed partial class MainViewModel
         item ??= SelectedSearchResult;
         if (item?.Node is { } node && EnsureWritable())
         {
-            SearchText = string.Empty;
+            ShowInTree(node);
             await EditConnectionAsync(node.Entry);
         }
     }
@@ -116,6 +127,7 @@ public sealed partial class MainViewModel
                         Icon = ConnectionIcon.Flash,
                         Overrides = new ConnectionSettings { CyberArk = directly ? CyberArkAccess.NotUsed : null },
                     };
+        Reveal(entry);
         await ConnectEntryAsync(entry, reuse: null);
     }
 }

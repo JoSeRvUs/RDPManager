@@ -16,6 +16,7 @@ public sealed partial class MainViewModel
         node ??= SelectedNode as ConnectionNodeViewModel;
         if (node is not null)
         {
+            ShowInTree(node);
             await ConnectEntryAsync(node.Entry, reuse: null);
         }
     }

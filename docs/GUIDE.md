@@ -58,8 +58,8 @@ The theme follows Windows, or is fixed to dark or light in *Settings › Appeara
 
 **Create:** the buttons above the tree, <kbd>Ctrl</kbd>+<kbd>N</kbd> and <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd>, or the menu of a folder.
 
-**Organise:** drag and drop, also several levels deep. <kbd>F2</kbd> renames in place. The star adds a connection to *Favourites* at the
-top of the tree.
+**Organise:** drag and drop, also several levels deep. <kbd>F2</kbd> renames in place. *Add to favourites* in the menu of a
+connection or search result puts it into *Favourites* at the top of the tree.
 
 **Mark:** a connection has an icon and a colour, a folder a colour. The sample library uses them like this:
 
@@ -114,6 +114,8 @@ The editor shows where each value comes from. Typical uses:
 
 - Finds names, hosts, users, folders and tags.
 - <kbd>Enter</kbd> connects, <kbd>Alt</kbd>+<kbd>Enter</kbd> opens the properties, <kbd>Esc</kbd> brings the tree back.
+- A right-click opens the menu: connect, show in tree, properties, favourites.
+- Opening a result also opens its folders in the tree and selects it there. *Show in tree* does that without connecting.
 - A host that isn't in the library is offered as the last result: `server`, `server:3390` or an IP address.
 
 <br clear="right">

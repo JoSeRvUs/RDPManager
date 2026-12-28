@@ -60,6 +60,8 @@ public partial class MainWindow : ChromeWindow
         SearchBox.AddHandler(KeyDownEvent, OnSearchKeyDown, RoutingStrategies.Tunnel);
         ResultList.DoubleTapped += OnSearchResultDoubleTapped;
         ResultList.AddHandler(KeyDownEvent, OnSearchKeyDown, RoutingStrategies.Tunnel);
+        ResultList.AddHandler(ContextRequestedEvent, (_, e) =>
+            e.Handled = e.Source is StyledElement { DataContext: SearchResultViewModel { Node: null } }, RoutingStrategies.Tunnel); // a typed host has no menu
 
         SessionTabs.AddHandler(PointerWheelChangedEvent, OnTabsWheel, RoutingStrategies.Tunnel);
         StartTabDragTracking();
@@ -94,6 +96,7 @@ public partial class MainWindow : ChromeWindow
             _viewModel.SessionShowRequested -= OnSessionShowRequested;
             _viewModel.OwnWindowFullScreenRequested -= OnOwnWindowFullScreenRequested;
             _viewModel.SearchRequested -= OnSearchRequested;
+            _viewModel.RowRevealed -= OnRowRevealed;
             _viewModel.CloseForUpdateRequested -= OnCloseForUpdate;
         }
 
@@ -106,6 +109,7 @@ public partial class MainWindow : ChromeWindow
             _viewModel.SessionShowRequested += OnSessionShowRequested;
             _viewModel.OwnWindowFullScreenRequested += OnOwnWindowFullScreenRequested;
             _viewModel.SearchRequested += OnSearchRequested;
+            _viewModel.RowRevealed += OnRowRevealed;
             _viewModel.CloseForUpdateRequested += OnCloseForUpdate;
             WatchSessions();
             _viewModel.SessionAreaPixels = SessionAreaPixels;
@@ -443,6 +447,17 @@ public partial class MainWindow : ChromeWindow
         SearchBox.Focus();
         SearchBox.SelectAll();
     }, DispatcherPriority.Input);
+
+    /// <summary>After the layout: the tree may only just have taken the place of the results. Its folder comes into sight too.</summary>
+    private void OnRowRevealed(object? sender, LibraryNodeViewModel row) => Dispatcher.UIThread.Post(() =>
+    {
+        if (row.Parent is { } folder)
+        {
+            Tree.ScrollIntoView(folder);
+        }
+
+        Tree.ScrollIntoView(row);
+    }, DispatcherPriority.Loaded);
 
     /// <summary>The arrow keys move through the results while the keyboard stays in the search field.</summary>
     private void OnSearchKeyDown(object? sender, KeyEventArgs e)

@@ -1,5 +1,10 @@
 # Release notes
 
+## 1.0.1
+
+- Right-click menu for search results: connect, show in tree, properties, favourites.
+- Opening a search result also opens its folders in the tree and selects it.
+
 ## 1.0.0
 
 The first public release.

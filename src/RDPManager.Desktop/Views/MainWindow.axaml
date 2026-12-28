@@ -276,28 +276,7 @@
             <DataTemplate DataType="vm:ConnectionNodeViewModel">
               <Grid ColumnDefinitions="Auto,16,6,16,8,Auto,Auto,*" Background="Transparent" ToolTip.Tip="{Binding ToolTip}">
                 <Grid.ContextMenu>
-                  <ContextMenu>
-                    <MenuItem Header="Connect" InputGesture="Enter" FontWeight="SemiBold" Command="{Binding Owner.ConnectCommand}" CommandParameter="{Binding}" />
-                    <MenuItem Header="Connect as" ItemsSource="{Binding Ways}" IsVisible="{Binding HasWays}">
-                      <MenuItem.Styles>
-                        <Style Selector="MenuItem MenuItem" x:DataType="vm:CyberArkOption">
-                          <Setter Property="Header" Value="{Binding Text}" />
-                          <Setter Property="ToggleType" Value="Radio" />
-                          <Setter Property="IsChecked" Value="{Binding IsSelected, Mode=OneWay}" />
-                          <Setter Property="Command" Value="{Binding Node.Owner.ConnectAsCommand}" />
-                          <Setter Property="CommandParameter" Value="{Binding}" />
-                        </Style>
-                      </MenuItem.Styles>
-                    </MenuItem>
-                    <MenuItem Header="Properties..." Command="{Binding Owner.EditCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsLocal}" />
-                    <MenuItem Header="Rename" InputGesture="F2" Command="{Binding Owner.BeginRenameCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsLocal}" />
-                    <MenuItem Header="Duplicate" Command="{Binding Owner.DuplicateCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsLocal}" />
-                    <MenuItem Header="{Binding FavoriteMenuText}" Command="{Binding Owner.ToggleFavoriteCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsLocal}" />
-                    <Separator IsVisible="{Binding IsLocal}" />
-                    <MenuItem Header="New connection..." Command="{Binding Owner.NewConnectionCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsLocal}" />
-                    <Separator IsVisible="{Binding IsLocal}" />
-                    <MenuItem Header="Delete" InputGesture="Delete" Command="{Binding Owner.DeleteCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsLocal}" />
-                  </ContextMenu>
+                  <v:ConnectionMenu />
                 </Grid.ContextMenu>
                 <c:TreeGuides Node="{Binding}" IsExpanded="{Binding IsExpanded}" />
                 <Border Grid.Column="1" Classes="led" Classes.connecting="{Binding IsConnecting}" Classes.connected="{Binding IsConnected}" Classes.failed="{Binding IsFailed}" />
@@ -368,6 +347,9 @@
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="vm:SearchResultViewModel">
               <Grid ColumnDefinitions="8,16,6,16,8,*,Auto" Background="Transparent" ToolTip.Tip="{Binding Description}">
+                <Grid.ContextMenu>
+                  <v:ConnectionMenu IsForResult="True" DataContext="{Binding Node}" />
+                </Grid.ContextMenu>
                 <Border Grid.Column="1" Classes="led" IsVisible="{Binding IsConnection}"
                         Classes.connecting="{Binding IsConnecting}" Classes.connected="{Binding IsConnected}" Classes.failed="{Binding IsFailed}" />
                 <Panel Grid.Column="3">

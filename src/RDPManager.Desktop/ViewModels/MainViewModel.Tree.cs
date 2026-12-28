@@ -408,6 +408,26 @@ public sealed partial class MainViewModel
         SaveExpandedFolders();
     }
 
+    /// <summary>Asks the view to scroll to a row.</summary>
+    public event EventHandler<LibraryNodeViewModel>? RowRevealed;
+
+    /// <summary>Opens the folders around a connection and selects it; a typed host has no place in the tree.</summary>
+    private void Reveal(ConnectionEntry entry)
+    {
+        if (EnumerateConnectionNodes(RootNodes).FirstOrDefault(n => n.Entry.Id == entry.Id) is not { } node)
+        {
+            return;
+        }
+
+        for (var folder = node.Parent; folder is not null; folder = folder.Parent)
+        {
+            folder.IsExpanded = true;
+        }
+
+        SelectedNode = node;
+        RowRevealed?.Invoke(this, node);
+    }
+
     internal FolderNodeViewModel? FindFolderNode(Guid? id) =>
         id is null ? null : EnumerateFolderNodes(RootNodes).FirstOrDefault(f => f.Folder.Id == id);
 }

@@ -1,0 +1,28 @@
+<ContextMenu xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RDPManager.Desktop.ViewModels"
+             x:Class="RDPManager.Desktop.Views.ConnectionMenu"
+             x:DataType="vm:ConnectionNodeViewModel">
+  <!-- The menu of a connection. Class "tree": what changes the tree, not offered for a search result. -->
+  <MenuItem Header="Connect" InputGesture="Enter" FontWeight="SemiBold" Command="{Binding Owner.ConnectCommand}" CommandParameter="{Binding}" />
+  <MenuItem Header="Connect as" ItemsSource="{Binding Ways}" IsVisible="{Binding HasWays}">
+    <MenuItem.Styles>
+      <Style Selector="MenuItem MenuItem" x:DataType="vm:CyberArkOption">
+        <Setter Property="Header" Value="{Binding Text}" />
+        <Setter Property="ToggleType" Value="Radio" />
+        <Setter Property="IsChecked" Value="{Binding IsSelected, Mode=OneWay}" />
+        <Setter Property="Command" Value="{Binding Node.Owner.ConnectAsCommand}" />
+        <Setter Property="CommandParameter" Value="{Binding}" />
+      </Style>
+    </MenuItem.Styles>
+  </MenuItem>
+  <MenuItem x:Name="ShowInTree" Header="Show in tree" Command="{Binding Owner.ShowInTreeCommand}" CommandParameter="{Binding}" IsVisible="False" />
+  <MenuItem Header="Properties..." Command="{Binding Owner.EditCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsLocal}" />
+  <MenuItem Classes="tree" Header="Rename" InputGesture="F2" Command="{Binding Owner.BeginRenameCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsLocal}" />
+  <MenuItem Classes="tree" Header="Duplicate" Command="{Binding Owner.DuplicateCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsLocal}" />
+  <MenuItem Header="{Binding FavoriteMenuText}" Command="{Binding Owner.ToggleFavoriteCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsLocal}" />
+  <Separator Classes="tree" IsVisible="{Binding IsLocal}" />
+  <MenuItem Classes="tree" Header="New connection..." Command="{Binding Owner.NewConnectionCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsLocal}" />
+  <Separator Classes="tree" IsVisible="{Binding IsLocal}" />
+  <MenuItem Classes="tree" Header="Delete" InputGesture="Delete" Command="{Binding Owner.DeleteCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsLocal}" />
+</ContextMenu>

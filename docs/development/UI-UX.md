@@ -94,8 +94,10 @@ Not allowed:
 - **Search field** above the tree (Ctrl+K), as wide as the panel, with the button that closes the panel at its end. There is no separate search window:
   - The results take the place of the tree while something is typed.
   - Enter connects; Alt+Enter opens the properties; Esc brings the tree back.
+  - A result has the menu of the tree (`Views/ConnectionMenu`) without what changes the tree. Typed hosts have none.
+  - Connecting or editing a result brings the tree back at its place: folders open, row selected and in sight. Connecting from
+    *Favourites* doesn't move the tree.
   - It also accepts a raw `host[:port]` for quick connect.
-- Inline actions on hover: connect, favourite, edit. Everything else is in the context menu.
 
 ## 6. Connection editor and settings
 

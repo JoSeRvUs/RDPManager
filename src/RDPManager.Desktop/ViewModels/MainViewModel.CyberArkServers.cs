@@ -153,7 +153,7 @@ public sealed partial class MainViewModel
 
         if (option.IsSelected)
         {
-            await ConnectEntryAsync(node.Entry, reuse: null);
+            await ConnectAsync(node);
             return;
         }
 
@@ -169,6 +169,7 @@ public sealed partial class MainViewModel
             return;
         }
 
+        ShowInTree(node);
         PatchConnection(node.Entry with { Overrides = node.Entry.Overrides with { CyberArk = option.Access } });
         if (Library.FindConnection(node.Entry.Id) is { } entry)
         {
