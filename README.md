@@ -4,8 +4,8 @@
 
 # RDPManager
 
-**The Remote Desktop workspace for people who run servers.**<br>
-Every session in one window. Every server in one tree. No password ever saved.
+**Remote Desktop manager for Windows 11**<br>
+Manages Remote Desktop connections in a folder tree and opens them as tabs, side by side, in separate windows or in full screen.
 
 [![Release](https://img.shields.io/github/v/release/JoSeRvUs/RDPManager?label=release&color=3f3f46)](https://github.com/JoSeRvUs/RDPManager/releases/latest)
 [![Build](https://img.shields.io/github/actions/workflow/status/JoSeRvUs/RDPManager/build.yml?label=build)](https://github.com/JoSeRvUs/RDPManager/actions/workflows/build.yml)
@@ -25,36 +25,35 @@ Every session in one window. Every server in one tree. No password ever saved.
 
 </div>
 
-## At a glance
+## Overview
 
 | | |
 |---|---|
 | **Sessions** | Tabs, side by side, in their own windows, or full screen, switched without reconnecting |
-| **Library** | Folder tree with inherited settings, favourites, colours, search across everything |
-| **Security** | No stored passwords, encrypted library, server identity checked before sign-in, drives never shared |
-| **Reliability** | Lost sessions come back by themselves, also after a server restart |
-| **CyberArk** | Optional: open your own servers through CyberArk's cloud gateway or PSM, without .rdp downloads |
-| **Updates** | Checked daily, installed with two clicks, verified by checksum |
-| **Footprint** | One per-user installer, no admin rights, no service, no telemetry |
+| **Library** | Folder tree with inherited settings, favourites, icons, colours, tags and search |
+| **Security** | Passwords are not stored, the library is encrypted, the server identity is checked before sign-in |
+| **Reliability** | Lost sessions are restored automatically, also after a server restart |
+| **CyberArk** | Optional connections through CyberArk's cloud gateway or PSM |
+| **Updates** | Daily check, installation from within the app, checksum verification |
+| **Installation** | Per user, without admin rights, services or telemetry |
 
-**Contents:** [Sessions](#sessions) · [Connection library](#connection-library) · [Security](#security) · [Reliability](#reliability) · [CyberArk](#cyberark) · [Updates](#updates) · [Under the hood](#under-the-hood) · [Quick start](#quick-start) · [Build](#build-from-source)
+**Contents:** [Sessions](#sessions) · [Connection library](#connection-library) · [Security](#security) · [Reliability](#reliability) · [CyberArk](#cyberark) · [Updates](#updates) · [Architecture](#architecture) · [Quick start](#quick-start) · [Build](#build-from-source)
 
 ---
 
 ## Sessions
 
-RDPManager embeds the Remote Desktop engine that ships with Windows, so protocol support and compatibility are
-Microsoft's own. Everything around the session is purpose-built.
+RDPManager embeds the Remote Desktop engine that is part of Windows (`mstscax`).
 
 <img src="docs/images/side-by-side.png" alt="Four sessions side by side">
 
 - **Tabs** in the title bar, each with a status light. Drag to reorder.
 - **Side by side** (<kbd>Ctrl</kbd>+<kbd>G</kbd>): all open sessions share the window. Each remote desktop is resized to its
   cell, not scaled.
-- **Own window:** drag a tab out of the strip, as in a browser. The session stays connected; drag it back to dock it.
-- **Full screen** (<kbd>F11</kbd>) on one or all monitors, with a slim bar at the top edge.
-- **Ctrl+Alt+Del, Reconnect and Disconnect** are one click away and identical in every mode.
-- **Open tabs return** at the next start, unconnected.
+- **Own window:** drag a tab out of the strip. The session stays connected; dragging it back docks it.
+- **Full screen** (<kbd>F11</kbd>) on one or all monitors, with a control bar at the top edge.
+- **Ctrl+Alt+Del, Reconnect and Disconnect** are available as buttons in every mode.
+- **Open tabs** are restored at the next start, without connecting.
 
 | Own window | Session details, on the tab |
 |:---:|:---:|
@@ -67,13 +66,13 @@ Microsoft's own. Everything around the session is purpose-built.
 - **Folders at any depth**, with a status light on every connected server.
 - **Inheritance:** display, devices, gateway and security are set once on a folder and apply to everything below. A
   connection only stores what differs.
-- **Icons and colours** per role or environment, to tell production from test at a glance.
-- **Favourites** pinned to the top.
+- **Icons and colours** per role or environment, for example for production and test.
+- **Favourites** at the top of the tree.
 - **Connect all** opens a whole folder and asks once per account.
 - **Search or connect** (<kbd>Ctrl</kbd>+<kbd>K</kbd>) filters by name, host, user, folder and tag. A host that isn't in the library
   connects right from the search field.
 - **Import and export:** `.rdp` files and JSON libraries.
-- **Fast editing:** rename in place, duplicate, drag and drop.
+- **Editing:** rename in place, duplicate, drag and drop.
 
 <br clear="right">
 
@@ -98,21 +97,21 @@ Threat model and controls: [docs/SECURITY.md](docs/SECURITY.md).
 
 - **Automatic restore:** a broken connection is noticed within seconds. RDPManager waits for the server, checks that it is
   still the same one, and signs in again without asking.
-- **Clear causes:** "Host not found", "Account locked", "Unreachable", with the code in the log, instead of a generic error.
+- **Error messages** name the cause, for example "Host not found" or "Account locked". The code is in the log.
 - **Safe storage:** atomic writes, five backups, and a damaged file is set aside, never overwritten.
 
 ## CyberArk
 
-Optional, and invisible until switched on. For organisations that use CyberArk Identity with Privilege Cloud:
+Optional and switched off by default. For organisations that use CyberArk Identity with Privilege Cloud:
 
 <img align="right" src="docs/images/cyberark.png" width="400" alt="CyberArk panel with the choice of accounts">
 
-- **Sign in once** in the browser, with your organisation's own SSO and MFA.
-- **Keep your own tree.** Servers open through CyberArk's cloud gateway (Secure Infrastructure Access) with a vaulted account.
-- **No .rdp downloads:** each connection gets its own single-use token, requested at the moment of connecting.
-- **Direct when needed**, for one server, a folder or everything.
+- **Sign-in** in the browser, with the organisation's SSO and MFA.
+- **Servers of the library** open through CyberArk's cloud gateway (Secure Infrastructure Access) with a vaulted account.
+- **Tokens** are requested for each connection; no `.rdp` file has to be downloaded.
+- **Direct connections** remain possible for a server, a folder or all servers.
 - **PSM** is supported as an alternative route.
-- **Presets** through Group Policy or Intune.
+- **Central configuration** through Group Policy or Intune.
 
 <br clear="right">
 
@@ -125,11 +124,11 @@ Set-up and technical details: [docs/CYBERARK.md](docs/CYBERARK.md).
 <img align="right" src="docs/images/update.png" width="400" alt="Update panel in the title bar">
 
 A download icon appears next to Settings only when there is a newer version. **Update** downloads it in the background,
-**Restart** installs it and brings your tabs back. The file has to match the size and SHA-256 checksum published by GitHub.
+**Restart** installs it and restores the tabs. The file has to match the size and SHA-256 checksum published by GitHub.
 
 <br clear="right">
 
-## Under the hood
+## Architecture
 
 ```mermaid
 flowchart LR
@@ -146,9 +145,9 @@ flowchart LR
 | | |
 |---|---|
 | Platform | Windows 11, x64 |
-| Runtime | .NET 10, self-contained: nothing to install first |
-| Remote Desktop | Windows' own `mstscax`, hosted through [Devolutions MsRdpEx](https://github.com/Devolutions/MsRdpEx) |
-| Quality | About 400 automated tests, including simulated servers, broken networks and a simulated CyberArk; warnings are errors |
+| Runtime | .NET 10, included in the setup |
+| Remote Desktop | `mstscax`, hosted through [Devolutions MsRdpEx](https://github.com/Devolutions/MsRdpEx) |
+| Tests | About 400 automated tests, including simulated servers, broken networks and a simulated CyberArk; warnings are errors |
 | Supply chain | Pinned packages with lock files, vulnerability audit in every build, releases built and attested by GitHub Actions |
 
 More: [docs/development/ARCHITECTURE.md](docs/development/ARCHITECTURE.md).
@@ -163,10 +162,10 @@ More: [docs/development/ARCHITECTURE.md](docs/development/ARCHITECTURE.md).
 > The setup is not code-signed yet, so Windows SmartScreen may ask: *More info › Run anyway*. Each release lists SHA-256
 > checksums, and `gh attestation verify <file> --repo JoSeRvUs/RDPManager` proves where a file was built.
 
-**Try it with sample data:** download `RDPManager-sample-library.json` from the release and import it with *Settings › Data ›
+**Sample data:** download `RDPManager-sample-library.json` from the release and import it with *Settings › Data ›
 Import*. It has 225 made-up servers in 35 folders, the same as in the pictures here.
 
-The [guide](docs/GUIDE.md) covers every function, all shortcuts and the settings for IT.
+The [guide](docs/GUIDE.md) describes all functions, shortcuts and settings for IT.
 
 ## Build from source
 

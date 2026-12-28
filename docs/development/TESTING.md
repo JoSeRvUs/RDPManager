@@ -1,6 +1,6 @@
 # Test strategy
 
-A feature is not done until it is tested (see the Definition of Done).
+Every feature has automated tests.
 
 ## 1. Layers
 

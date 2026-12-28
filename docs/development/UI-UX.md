@@ -2,7 +2,7 @@
 
 ## 1. Principles
 
-- The session is what counts: everything else is calm, compact and at the edge.
+- The session has priority: everything else is compact and at the edge.
 - Every fact is shown once, every action has one place, and it is the same in every window.
 - Black, white and grey. Colour only means status, or was chosen by the user.
 - Labels, not sentences.
